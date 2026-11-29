@@ -1,6 +1,67 @@
-# Stav projektu – 2. fáza
+# Stav projektu
 
 Aktualizuje každý člen pri svojom pull requeste.
+
+# 3. fáza – prvé výsledky s navrhnutými metódami
+
+## Osoba A – spoločné rozhranie a IV-R ✅ hotové
+
+| súbor | stav | poznámka |
+|---|---|---|
+| `src/mhd/metody/zaklad.py` | ✅ | kontrakt: `VysledokMetody`, `Rozpocet`, `RozpocetMinuty`; navyše `HodnotitelCezRozpocet`, `CestovnyPoriadokPamat` |
+| `src/mhd/metody/baseline.py` | ✅ | adaptéry `greedy`, `nahodne` (pôvodné funkcie nezmenené) |
+| `src/mhd/metody/__init__.py` | ✅ | `METODY = {'greedy', 'nahodne', 'ivr', 'ga'}`; `ga` je hlavička pre B |
+| `src/mhd/metody/ivr.py` | ✅ | IV-R, parametre `vzorka=15`, `stagnacia=100`, `max_pokusov_start=20` |
+| `tests/test_metody_zaklad.py`, `tests/test_ivr.py` | ✅ | 85 testov; IV-R = úplné prehľadávanie na všetkých 216 prípadoch toy siete |
+| `scripts/skuska_metod.py` | ✅ | rýchla kontrola na reálnych dátach (3 inštancie × 3 seedy, ~5 s) |
+| `report/kap6_1_metody.md` | ✅ | odsek o rozhraní a IV-R; B a C doplnia GA a referenciu |
+
+Dôležité pre B a C:
+
+- Volanie: `METODY[m](hod, cp, p, par, rozpocet=1000, seed=s)`. Greedy použije iba
+  2 vyhodnotenia a seed ignoruje. Ostatné metódy minú celý rozpočet.
+- `historia` = [(poradie vyhodnotenia, najlepšie g)]: prvý záznam pri 1. vyhodnotení,
+  potom pri každom ostrom zlepšení. Najlepšie g po n vyhodnoteniach je g posledného
+  záznamu s poradím ≤ n.
+- Pri rovnakom g ostáva skôr nájdený kandidát, rovnako ako v `nahodne_hladanie`.
+  Adaptér `nahodne` dá preto presne rovnaký výsledok ako 2. fáza.
+- **GA (B):** existujúci kód, ktorý volá `hodnotitel.ohodnot(k, p)` (napr. `greedy`),
+  dostane `HodnotitelCezRozpocet(rozpocet)`, takže míňa ten istý rozpočet. Operátory
+  okolia volaj s `CestovnyPoriadokPamat(cp)`. Odpovede sú rovnaké (výsledky IV-R
+  s ním aj bez neho sú totožné), ale IV-R je s ním na reálnych dátach ~3× rýchlejšie
+  a na toy sieti ~6×. Dotaz `zastavky_v_okoli` trvá ~0,25 ms a `zmen_nastup` sa pýta
+  stále na okolie štartu.
+- `info` IV-R (JSON): `restarty`, `kroky` (= `rovnake_kroky` + `zlepsujuce_kroky` +
+  `nedekodovatelne_kroky`), `prazdne_okolia` a `restarty_stagnacia` (behy ukončené
+  prázdnym okolím / stagnáciou), `volania_operatorov`, `none_z_operatorov`,
+  `operatory` ({operátor: [volania, None]}), `nedekodovatelne_starty`,
+  `starty_bez_dekodovatelneho`, `beh_najlepsieho` (0 = beh zo štartu greedy), `parametre`.
+
+Predbežná kontrola (všetkých 60 inštancií × 3 seedy, rozpočet 1 000; **nie** výsledky
+experimentu, tie robí B s 20 seedmi; časy závisia od vyťaženia počítača):
+
+| skupina | prípustné greedy / náhodné / IV-R | IV-R lepšie ako greedy | IV-R vs. náhodné (lepšie / horšie) | medián času IV-R |
+|---|---|---|---|---|
+| K | 100 / 100 / 100 % | 0 z 54 behov | 16 / 2 | 0,67 s |
+| S | 100 / 100 / 100 % | 0 z 72 | 35 / 2 | 0,18 s |
+| D | 61 / 56 / 67 % | 14 z 54 | 40 / 11 | 0,18 s |
+
+Pozorovania pre rozbor problémov (C):
+
+- IV-R nie je nikdy horšie ako greedy (začína z neho), ale na K a S ho takmer
+  nezlepší. Najlepšie riešenie pochádza z prvého behu (zo štartu greedy) v 172 zo
+  180 behov. Ani 10-násobný rozpočet (10 000) nenašiel na K a S lepšie riešenie ako
+  greedy. Greedy je tam teda pravdepodobne blízko optima, čo potvrdí referencia RAPTOR.
+- Na D je IV-R citlivé na seed, napr. D01-ut0730: seed 1 dá f = 95,0 (prípustné),
+  seed 2 neprípustné g = 372,9 a seed 0 ostane pri greedy (iba pešo, g = 488,6). Pri 1 000 vyhodnoteniach
+  stihne iba ~8 reštartov.
+- Pri K má IV-R v priemere 64 reštartov a 58 prázdnych okolí. Greedy tam často vráti
+  trasu iba pešo, ktorá nemá susedov.
+- Štart z `nahodny_kandidat` je často nedekódovateľný (15 – 24 pokusov na beh).
+- Operátory vracajú None v 40 – 53 % volaní: `odober_prestup` v 91 %,
+  `pridaj_prestup` v 62 %, `vymen_linku` v 60 %.
+
+# 2. fáza
 
 ## Osoba A – model ✅ hotové
 
