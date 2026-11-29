@@ -22,7 +22,8 @@ cez plošiny. Po 100 vyhodnoteniach bez zlepšenia alebo pri prázdnom okolí na
 reštart. Vráti sa najlepšie riešenie zo všetkých behov. Parametre (vzorka 15,
 stagnácia 100, 20 pokusov o štart) sa dajú meniť cez `**nastavenia`. Na testovacej sieti
 IV-R s rozpočtom 300 našlo presné optimum (overené úplným prehľadávaním) pre všetkých
-72 dvojíc zastávok v troch časoch odchodu.
+72 dvojíc zastávok v troch kombináciách dňa a času odchodu (pondelok 7:00 a 7:30,
+sobota 7:00).
 
 *Odchýlky od návrhu v 5.6.*
 

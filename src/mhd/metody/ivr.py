@@ -12,23 +12,29 @@ Postup:
    presunie sa k najlepšiemu, ak má g ≤ g aktuálneho (rovnako dobrý sa
    prijme kvôli plošinám, kde veľa kandidátov vedie na ten istý spoj).
    Ak je najlepší sused horší, ostane a vyberie novú vzorku.
-3. Reštart: po `stagnacia` vyhodnoteniach susedov bez ostrého zlepšenia
-   aktuálneho behu (aj uprostred vzorky) alebo keď je okolie prázdne
-   (napr. trasa iba pešo – žiadny operátor sa nedá použiť).
+3. Reštart: po `stagnacia` vyhodnoteniach bez ostrého zlepšenia najlepšieho g
+   behu (aj uprostred vzorky, ak v nej zatiaľ nebolo zlepšenie – zlepšujúci
+   sused sa nikdy nezahodí: vzorka sa dokončí a metóda sa k nemu presunie)
+   alebo keď je okolie prázdne (napr. trasa iba pešo – žiadny operátor sa
+   nedá použiť).
 4. Koniec: pri RozpocetMinuty; vráti najlepšieho zo všetkých behov (drží ho
    Rozpocet).
 
 Každé vyhodnotenie – aj greedy a štartovacie pokusy – ide cez Rozpocet.ohodnot.
-Aktuálny kandidát je vždy najlepší v svojom behu (presúva sa iba k g ≤ g
-aktuálneho), takže „zlepšenie behu" = sused s ostro menším g ako aktuálny.
+Aktuálny kandidát je na konci každej vzorky najlepší vo svojom behu (presúva
+sa iba k g ≤ g aktuálneho), takže „zlepšenie behu" = sused s ostro menším g
+ako aktuálny aj ako doterajší susedia v tej istej vzorke.
 
 info (pre rozbor problémov, JSON):
-    restarty            – počet reštartov (bez prvého štartu z greedy),
-    kroky               – počet presunov k susedovi,
-    rovnake_kroky       – z nich presuny k susedovi s rovnakým g,
-    zlepsujuce_kroky    – z nich presuny k ostro lepšiemu susedovi,
-    prazdne_okolia      – koľkokrát vzorka susedov ostala prázdna,
-    restarty_stagnacia  – reštarty po `stagnacia` vyhodnoteniach bez zlepšenia,
+    restarty            – počet reštartov (bez prvého štartu z greedy); ráta sa
+                          až po prvom vyhodnotení nového štartu,
+    kroky               – počet presunov k susedovi = rovnake_kroky +
+                          zlepsujuce_kroky + nedekodovatelne_kroky,
+    rovnake_kroky       – presuny k susedovi s rovnakým (konečným) g,
+    zlepsujuce_kroky    – presuny k ostro lepšiemu susedovi,
+    nedekodovatelne_kroky – presuny medzi nedekódovateľnými (g = inf),
+    prazdne_okolia      – behy ukončené prázdnou vzorkou susedov,
+    restarty_stagnacia  – behy ukončené stagnáciou,
     volania_operatorov  – volania operátorov okolia,
     none_z_operatorov   – z nich vrátilo None,
     operatory           – {operátor: [volania, None]},
@@ -38,6 +44,8 @@ info (pre rozbor problémov, JSON):
     parametre           – použité vzorka, stagnacia, max_pokusov_start.
 """
 
+import math
+import operator
 import random
 
 from mhd.baselines.greedy import greedy
@@ -56,6 +64,20 @@ from mhd.neighborhood import MAX_POKUSOV, OPERATORY
 from mhd.params import Parametre
 
 PREDVOLENE = {"vzorka": 15, "stagnacia": 100, "max_pokusov_start": 20}
+INF = math.inf
+
+
+def _cele_cislo(kluc: str, v) -> int:
+    """Nastavenie ako int ≥ 1 (prijme aj numpy celé čísla, odmietne bool a float)."""
+    try:
+        if isinstance(v, bool):
+            raise TypeError
+        c = operator.index(v)
+    except TypeError:
+        raise ValueError(f"ivr: nastavenie {kluc} musí byť celé číslo, nie {v!r}") from None
+    if c < 1:
+        raise ValueError(f"ivr: nastavenie {kluc} musí byť ≥ 1, nie {c}")
+    return c
 
 
 def spusti(
@@ -85,9 +107,7 @@ def spusti(
     nezname = set(nastavenia) - set(PREDVOLENE)
     if nezname:
         raise TypeError(f"ivr: neznáme nastavenia {sorted(nezname)}")
-    nast = {**PREDVOLENE, **nastavenia}
-    if any(not isinstance(v, int) or v < 1 for v in nast.values()):
-        raise ValueError(f"ivr: nastavenia musia byť celé čísla ≥ 1: {nast}")
+    nast = {kluc: _cele_cislo(kluc, v) for kluc, v in {**PREDVOLENE, **nastavenia}.items()}
     vzorka, stagnacia, max_pokusov = nast["vzorka"], nast["stagnacia"], nast["max_pokusov_start"]
 
     rz = Rozpocet(hodnotitel, p, rozpocet)
@@ -96,6 +116,7 @@ def spusti(
     pamat = Pamat(cp, p)
     info: dict = {
         "restarty": 0, "kroky": 0, "rovnake_kroky": 0, "zlepsujuce_kroky": 0,
+        "nedekodovatelne_kroky": 0,
         "prazdne_okolia": 0, "restarty_stagnacia": 0,
         "volania_operatorov": 0, "none_z_operatorov": 0,
         "operatory": {nazov: [0, 0] for nazov in OPERATORY},
@@ -118,7 +139,6 @@ def spusti(
             _lokalne_hladanie(k, h, p, cp, par, rng, ohodnot, info, vzorka, stagnacia)
             # 3. reštart z náhodného kandidáta
             beh += 1
-            info["restarty"] += 1
             k, h = _nahodny_start(cp, p, par, rng, pamat, ohodnot, info, max_pokusov)
     except RozpocetMinuty:
         pass
@@ -140,26 +160,33 @@ def _lokalne_hladanie(k, h, p, cp, par, rng, ohodnot, info, vzorka, stagnacia) -
         najlepsi, najlepsie_h = None, None
         for s in okolie:
             hs = ohodnot(s)
+            g_behu = h.g if najlepsie_h is None else min(h.g, najlepsie_h.g)
+            bez_zlepsenia = 0 if hs.g < g_behu else bez_zlepsenia + 1
             if najlepsie_h is None or hs.g < najlepsie_h.g:
                 najlepsi, najlepsie_h = s, hs
-            if hs.g < h.g:
-                bez_zlepsenia = 0
-            else:
-                bez_zlepsenia += 1
-                if bez_zlepsenia >= stagnacia:
-                    info["restarty_stagnacia"] += 1
-                    return
+            # reštart uprostred vzorky iba vtedy, keď v nej zatiaľ nebolo
+            # zlepšenie – inak by sa lepší sused zahodil
+            if bez_zlepsenia >= stagnacia and najlepsie_h.g >= h.g:
+                info["restarty_stagnacia"] += 1
+                return
         if najlepsie_h.g <= h.g:
             info["kroky"] += 1
-            info["rovnake_kroky" if najlepsie_h.g == h.g else "zlepsujuce_kroky"] += 1
+            if najlepsie_h.g < h.g:
+                info["zlepsujuce_kroky"] += 1
+            elif h.g == INF:
+                info["nedekodovatelne_kroky"] += 1
+            else:
+                info["rovnake_kroky"] += 1
             k, h = najlepsi, najlepsie_h
 
 
 def _nahodny_start(cp, p, par, rng, pamat, ohodnot, info, max_pokusov) -> tuple[Kandidat, Hodnotenie]:
     """Štart reštartu: nahodny_kandidat, nedekódovateľného nahradí (max_pokusov)."""
-    for _ in range(max_pokusov):
+    for i in range(max_pokusov):
         k = nahodny_kandidat(cp, p, par, rng, pamat)
         h = ohodnot(k)
+        if i == 0:
+            info["restarty"] += 1  # až keď reštart naozaj začal (rozpočet nestačil skôr)
         if h.dekodovatelny:
             return k, h
         info["nedekodovatelne_starty"] += 1

@@ -15,10 +15,11 @@ import pytest
 
 from mhd import geo
 from mhd.baselines.greedy import greedy
+from mhd.baselines.random_search import nahodny_kandidat
 from mhd.evaluate import Hodnotitel
 from mhd.metody import METODY
 from mhd.metody import ivr
-from mhd.metody.zaklad import CestovnyPoriadokPamat
+from mhd.metody.zaklad import CestovnyPoriadokPamat, Rozpocet
 from mhd.model import Kandidat, Poziadavka, Usek
 from mhd.neighborhood import susedia
 from mhd.params import Parametre
@@ -91,6 +92,20 @@ def test_susedia_s_pocitadlom_zhodni_s_neighborhood(cp, useky):
         assert info["volania_operatorov"] >= len(a)
         assert info["volania_operatorov"] == sum(v[0] for v in info["operatory"].values())
         assert info["none_z_operatorov"] == sum(v[1] for v in info["operatory"].values())
+
+
+@pytest.mark.parametrize("start,ciel", [("01", "08"), ("02", "01"), ("03", "07")])
+def test_susedia_zhodni_na_nahodnych_kandidatoch(cp, start, ciel):
+    # kópia vzorkovania v ivr = neighborhood.susedia aj na 200 náhodných kandidátoch
+    p = poz(cp, start, ciel)
+    rng_k = random.Random(42)
+    cp_pamat = CestovnyPoriadokPamat(cp)
+    for i in range(200):
+        k = nahodny_kandidat(cp, p, PAR, rng_k)
+        info = {"volania_operatorov": 0, "none_z_operatorov": 0,
+                "operatory": {n: [0, 0] for n in ivr.OPERATORY}}
+        a = ivr._susedia(k, p, cp_pamat, PAR, random.Random(i), 15, info)
+        assert a == susedia(k, p, cp, PAR, random.Random(i), limit=15)
 
 
 # ------------------------------------------------------------ rozpočet a determinizmus
@@ -169,12 +184,14 @@ def test_info_obsahuje_vsetky_polozky(cp, hod):
     i = v.info
     for kluc in ("restarty", "kroky", "rovnake_kroky", "zlepsujuce_kroky", "prazdne_okolia",
                  "restarty_stagnacia", "volania_operatorov", "none_z_operatorov",
+                 "nedekodovatelne_kroky",
                  "operatory", "nedekodovatelne_starty", "starty_bez_dekodovatelneho",
                  "beh_najlepsieho", "parametre"):
         assert kluc in i, kluc
-    assert i["kroky"] == i["rovnake_kroky"] + i["zlepsujuce_kroky"]
+    assert i["kroky"] == i["rovnake_kroky"] + i["zlepsujuce_kroky"] + i["nedekodovatelne_kroky"]
     assert 0 <= i["none_z_operatorov"] <= i["volania_operatorov"]
-    assert i["restarty"] >= i["restarty_stagnacia"]
+    # každý ukončený beh (okrem posledného, ak ho ukončil rozpočet) spustí reštart
+    assert i["restarty"] <= i["restarty_stagnacia"] + i["prazdne_okolia"] <= i["restarty"] + 1
     assert 0 <= i["beh_najlepsieho"] <= i["restarty"]
     assert i["parametre"] == {"vzorka": 15, "stagnacia": 100, "max_pokusov_start": 20}
     assert v.metoda == "ivr"
@@ -193,6 +210,57 @@ def test_nastavenia(cp, hod):
         METODY["ivr"](hod, cp, p, PAR, vzorky=5)
     with pytest.raises(ValueError):
         METODY["ivr"](hod, cp, p, PAR, stagnacia=0)
+    for zle in (True, 2.0, "5"):
+        with pytest.raises(ValueError):
+            METODY["ivr"](hod, cp, p, PAR, vzorka=zle)
+    np = pytest.importorskip("numpy")
+    v_np = METODY["ivr"](Hodnotitel(cp, PAR), cp, p, PAR, rozpocet=100, seed=0,
+                         stagnacia=np.int64(20))
+    assert v_np.info["parametre"]["stagnacia"] == 20
+    assert type(v_np.info["parametre"]["stagnacia"]) is int  # dá sa uložiť do JSON
+    json.dumps(v_np.info)
+
+
+@pytest.mark.parametrize("stagnacia", [1, 5, 100])
+@pytest.mark.parametrize("start,ciel", [("02", "01"), ("01", "08"), ("02", "08")])
+def test_zlepsujuci_sused_sa_nezahodi(cp, monkeypatch, start, ciel, stagnacia):
+    # Ak je medzi vyhodnotenými susedmi vzorky niektorý s menším g, ďalšia vzorka
+    # sa generuje z neho – reštart ho nesmie zahodiť, ani keď je stagnacia < vzorka.
+    p = poz(cp, start, ciel)
+    udalosti = []  # ("vzorka", k, okolie) a ("eval", kandidat, g) v poradí, ako nastali
+    povodne_susedia, povodne_ohodnot = ivr._susedia, Rozpocet.ohodnot
+
+    def sledovane_susedia(k, *args):
+        okolie = povodne_susedia(k, *args)
+        udalosti.append(("vzorka", k, okolie))
+        return okolie
+
+    def sledovane_ohodnot(self, k):
+        h = povodne_ohodnot(self, k)
+        udalosti.append(("eval", k, h.g))
+        return h
+
+    monkeypatch.setattr(ivr, "_susedia", sledovane_susedia)
+    monkeypatch.setattr(Rozpocet, "ohodnot", sledovane_ohodnot)
+    hod_kontrola = Hodnotitel(cp, PAR)
+    for seed in range(4):
+        udalosti.clear()
+        METODY["ivr"](Hodnotitel(cp, PAR), cp, p, PAR, rozpocet=300, seed=seed,
+                      stagnacia=stagnacia)
+        vzorky = [i for i, u in enumerate(udalosti) if u[0] == "vzorka"]
+        for i, j in zip(vzorky, vzorky[1:]):
+            _, k, okolie = udalosti[i]
+            # vyhodnotení susedia = začiatok vzorky, ktorý nasleduje hneď za ňou
+            vyhodnotene = []
+            for s, u in zip(okolie, udalosti[i + 1:j]):
+                if u[1] != s:
+                    break
+                vyhodnotene.append((s, u[2]))
+            g_k = hod_kontrola.ohodnot(k, p).g
+            if vyhodnotene and min(g for _, g in vyhodnotene) < g_k:
+                g_min = min(g for _, g in vyhodnotene)
+                najlepsi = next(s for s, g in vyhodnotene if g == g_min)
+                assert udalosti[j][1] == najlepsi
 
 
 def test_stagnacia_resetuje_beh(cp, hod):
@@ -203,7 +271,7 @@ def test_stagnacia_resetuje_beh(cp, hod):
     assert v.hodnotenie.g == pytest.approx(7.0) and v.vyhodnotenie_najlepsieho == 1
     assert i["beh_najlepsieho"] == 0
     assert i["restarty"] >= 1000 // (30 + 15 + 20)
-    assert i["restarty"] - 1 <= i["restarty_stagnacia"] + i["prazdne_okolia"] <= i["restarty"]
+    assert i["restarty"] <= i["restarty_stagnacia"] + i["prazdne_okolia"] <= i["restarty"] + 1
 
 
 def test_bez_spojov_vrati_pesho(cp, hod):
