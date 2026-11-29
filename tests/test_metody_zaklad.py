@@ -1,8 +1,10 @@
 """Testy spoločného rozhrania metód (mhd.metody) na toy sieti."""
 
+import copy
 import inspect
 import json
 import math
+import pickle
 import random
 from datetime import date
 
@@ -149,6 +151,27 @@ def test_cestovny_poriadok_pamat_vracia_to_iste(cp):
     assert pc.suradnice("01") == cp.suradnice("01") and pc.je_zastavka("09")
 
 
+def test_cestovny_poriadok_pamat_kopia_a_pickle(cp):
+    # objekt vytvorený bez __init__ (copy, pickle, multiprocessing) nesmie zacykliť __getattr__;
+    # pickle tu načítava iba vlastný objekt práve vytvorený v teste (bezpečné)
+    pc = CestovnyPoriadokPamat(cp)
+    pc.linky_na_zastavke("02", PO)
+    for kopia in (copy.copy(pc), pickle.loads(pickle.dumps(pc))):
+        assert kopia.linky_na_zastavke("02", PO) == cp.linky_na_zastavke("02", PO)
+    with pytest.raises(AttributeError):
+        CestovnyPoriadokPamat.__new__(CestovnyPoriadokPamat)._cp
+
+
+def test_rozpocet_zapocita_aj_vyhodnotenie_s_chybou(cp, hod):
+    class Chybny:
+        useky = None  # ohodnot spadne na len(None)
+
+    rz = Rozpocet(hod, poz(cp, "01", "03"), 3)
+    with pytest.raises(TypeError):
+        rz.ohodnot(Chybny())
+    assert rz.pocet == hod.pocet_vyhodnoteni == 1
+
+
 # ------------------------------------------------------------ register a adaptéry
 def test_register_metod():
     assert set(METODY) == {"greedy", "nahodne", "ivr", "ga"}
@@ -178,6 +201,7 @@ def test_adapter_greedy_zhodny_s_povodnym(cp, start, ciel):
 def test_adapter_greedy_rozpocet_1(cp, hod):
     v = METODY["greedy"](hod, cp, poz(cp, "01", "08"), PAR, rozpocet=1)
     assert v.pocet_vyhodnoteni == 1 == hod.pocet_vyhodnoteni
+    assert v.info == {"volani_najblizsi_odchod": None}  # rovnaký tvar ako pri rozpočte ≥ 2
 
 
 @pytest.mark.parametrize("start,ciel", DVOJICE)
