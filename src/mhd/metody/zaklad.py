@@ -35,7 +35,10 @@ class VysledokMetody:
         cas_behu_s: čas od vytvorenia Rozpoctu po vysledok() [s].
         vyhodnotenie_najlepsieho: koľké vyhodnotenie (od 1) našlo najlepšieho.
         historia: [(poradie vyhodnotenia, najlepšie g)] – záznam pri prvom
-            vyhodnotení a pri každom ostrom zlepšení g; g v nej klesá.
+            vyhodnotení a pri každom ostrom zlepšení g; g v nej klesá. Ak je
+            prvý kandidát nedekódovateľný, prvý záznam má g = inf (rovnako
+            hodnotenie.g, ak nebol dekódovateľný žiadny) – pri exporte do JSON
+            treba inf previesť (napr. na None); CSV ho zapíše ako „inf“.
         pocet_pripustnych: vyhodnotení kandidáti, ktorí spĺňajú O1 – O6.
         pocet_nepripustnych: dekódovateľní s porušením O1/O5/O6.
         pocet_nedekodovatelnych: s g = inf (O2 – O4).
@@ -108,8 +111,8 @@ class Rozpocet:
         """
         if self.pocet >= self.limit:
             raise RozpocetMinuty
+        self.pocet += 1  # pred volaním: aj vyhodnotenie, ktoré spadne, sa započíta
         h = self.hodnotitel.ohodnot(k, self.p)
-        self.pocet += 1
 
         self.porusenia.update(h.porusenia)
         if not h.dekodovatelny:
@@ -177,6 +180,10 @@ class CestovnyPoriadokPamat:
         self._za: dict = {}
 
     def __getattr__(self, nazov):
+        # volá sa iba pre chýbajúce atribúty; súkromné nedelegujeme, inak by
+        # copy/pickle (objekt bez __init__, bez _cp) skončili nekonečnou rekurziou
+        if nazov.startswith("_"):
+            raise AttributeError(nazov)
         return getattr(self._cp, nazov)
 
     def zastavky_v_okoli(self, bod, max_m):

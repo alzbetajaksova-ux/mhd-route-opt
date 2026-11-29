@@ -39,11 +39,12 @@ def spusti_greedy(
     """Greedy z 2. fázy cez spoločné rozhranie.
 
     Deterministický (seed sa ignoruje), použije 2 vyhodnotenia bez ohľadu na
-    rozpočet. info: volani_najblizsi_odchod.
+    rozpočet. info: volani_najblizsi_odchod (None, ak rozpočet 1 nestačil na
+    dokončenie greedy – počet volaní sa vtedy nedá zistiť).
     """
     _bez_nastaveni("greedy", nastavenia)
     rz = Rozpocet(hodnotitel, p, rozpocet)
-    info: dict = {}
+    info: dict = {"volani_najblizsi_odchod": None}
     try:
         _, volani = greedy(HodnotitelCezRozpocet(rz), cp, p, par)
         info["volani_najblizsi_odchod"] = volani
