@@ -12,6 +12,7 @@ from mhd.baselines.greedy import greedy
 from mhd.baselines.random_search import Pamat, nahodne_hladanie, nahodny_kandidat
 from mhd.evaluate import Hodnotitel
 from mhd.metody import METODY, HodnotitelCezRozpocet, Rozpocet, RozpocetMinuty
+from mhd.metody.zaklad import CestovnyPoriadokPamat
 from mhd.model import Kandidat, Poziadavka, Usek
 from mhd.params import Parametre
 
@@ -131,6 +132,21 @@ def test_hodnotitel_cez_rozpocet(cp, hod):
     proxy.ohodnot(Kandidat([]), p)
     with pytest.raises(RozpocetMinuty):
         proxy.ohodnot(Kandidat([]), p)
+
+
+def test_cestovny_poriadok_pamat_vracia_to_iste(cp):
+    pc = CestovnyPoriadokPamat(cp)
+    for datum in (PO, date(2026, 11, 21), NE):
+        for z in ["01", "02", "03", "05", "07", "08"]:
+            for _ in range(2):  # druhýkrát z pamäte
+                assert pc.linky_na_zastavke(z, datum) == cp.linky_na_zastavke(z, datum)
+                for l in cp.linky_na_zastavke(z, datum):
+                    assert pc.zastavky_za(l, z, datum) == cp.zastavky_za(l, z, datum)
+    bod = cp.suradnice("07")
+    assert pc.zastavky_v_okoli(bod, 400) == cp.zastavky_v_okoli(bod, 400)
+    pc.zastavky_v_okoli(bod, 400).clear()  # zmena vrátenej kópie nepokazí pamäť
+    assert pc.zastavky_v_okoli(bod, 400) == cp.zastavky_v_okoli(bod, 400)
+    assert pc.suradnice("01") == cp.suradnice("01") and pc.je_zastavka("09")
 
 
 # ------------------------------------------------------------ register a adaptéry

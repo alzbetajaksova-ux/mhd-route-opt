@@ -160,6 +160,44 @@ class Rozpocet:
         )
 
 
+class CestovnyPoriadokPamat:
+    """Pamäť odpovedí CestovnyPoriadok pre opakované dotazy (zrýchlenie metód).
+
+    Operátory okolia sa pýtajú stále na to isté (napr. zmen_nastup na zastávky
+    v okolí štartu); jeden dotaz do priestorového indexu trvá ~0,25 ms. Obal
+    vráti rovnaké odpovede ako cp (kópie zoznamov, aby ich volajúci mohol
+    meniť), iba ich nepočíta znova. Ostatné atribúty a metódy deleguje na cp.
+    Výsledky metód s obalom a bez neho sú totožné.
+    """
+
+    def __init__(self, cp):
+        self._cp = cp
+        self._okolie: dict = {}
+        self._linky: dict = {}
+        self._za: dict = {}
+
+    def __getattr__(self, nazov):
+        return getattr(self._cp, nazov)
+
+    def zastavky_v_okoli(self, bod, max_m):
+        kluc = (bod, max_m)
+        if kluc not in self._okolie:
+            self._okolie[kluc] = self._cp.zastavky_v_okoli(bod, max_m)
+        return list(self._okolie[kluc])
+
+    def linky_na_zastavke(self, stop_id, datum):
+        kluc = (stop_id, datum)
+        if kluc not in self._linky:
+            self._linky[kluc] = self._cp.linky_na_zastavke(stop_id, datum)
+        return list(self._linky[kluc])
+
+    def zastavky_za(self, linka, stop_id, datum):
+        kluc = (linka, stop_id, datum)
+        if kluc not in self._za:
+            self._za[kluc] = self._cp.zastavky_za(linka, stop_id, datum)
+        return list(self._za[kluc])
+
+
 class HodnotitelCezRozpocet:
     """Náhrada Hodnotitela pre existujúci kód, ktorý volá hodnotitel.ohodnot(k, p).
 
