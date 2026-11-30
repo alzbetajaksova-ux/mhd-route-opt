@@ -70,9 +70,19 @@ Pozorovania pre rozbor problémov (C):
 | `tests/test_metody_zaklad.py` | ✏️ | `test_ga_je_zatial_hlavicka` nahradený `test_ga_je_v_registri` (GA už nie je hlavička) |
 | `report/kap6_1_metody.md` | ✅ | odsek o GA |
 | `scripts/run_experiments.py` | ✅ | CSV, konvergencia, súhrn (Wilcoxon, kritériá), grafy; `--procesy` na paralelný beh; bez referencie počíta Δ od najlepšieho známeho riešenia |
-| `results/experimenty*.csv`, `konvergencia.*`, `odchylka_box.png` | ⏳ | plný beh (20 behov) čaká na `results/referencia.csv` od C |
+| `results/experimenty*.csv`, `konvergencia.*`, `odchylka_box.png` | 🟡 | predbežný plný beh (20 behov, 352 s s `--procesy 4`) s Δ od najlepšieho známeho riešenia; po príchode `results/referencia.csv` stačí `--iba-suhrn` (doplní f_opt do CSV, skontroluje f < f_opt, prepočíta súhrn) |
 | `requirements.txt`, `README.md` | ✅ | `scipy`; príkaz a prepínače `run_experiments.py` |
-| `report/kap6_vysledky.md` (6.2 – 6.5) | ⏳ | |
+| `report/kap6_vysledky.md` | 🟡 | 6.2 hotová; 6.3 – 6.5 po referencii |
+
+Predbežný experiment (Δ od najlepšieho známeho riešenia, nie od f_opt):
+
+- Prípustné riešenia na D: greedy 61 %, náhodné 57 %, IV-R 63 %, GA 77 %; na K a S všetky 100 %.
+- Medián Δ na D: greedy 44 %, náhodné 98 %, IV-R 33 %, GA 13 %.
+- Wilcoxon: GA je významne lepšia ako IV-R (D: 8 / 0 inštancií, p = 0,012), ako
+  náhodné (S, D) aj ako greedy na D; na K a S sa GA, IV-R a greedy takmer nelíšia.
+- Kritérium 3 zatiaľ nesplní ani GA, ani IV-R: na S nie sú lepšie ako greedy
+  (greedy je tam pravdepodobne blízko optima).
+- D04-so2200: žiadna metóda nenašla prípustnú trasu – C, over v referencii.
 
 Dôležité pre A a C:
 
@@ -143,7 +153,7 @@ Dôležité pre B a C:
 | `tests/test_instances.py`, `tests/test_baselines.py` | ✅ | `pytest` prechádza (64 testov) |
 | `scripts/run_baselines.py`, `results/baselines.csv`, `baselines_summary.md`, `baselines_box.png` | ✅ | 600 120 vyhodnotení, ~2 min |
 | `README.md` | ✅ | vrátane sekcií C (`demo_examples.py`, `bench_eval.py`) |
-| `report/kap3_instancie.md`, `kap5_baseline.md`, `kap6_vysledky.md` | ✅ | texty pre C |
+| `report/kap3_instancie.md`, `kap5_baseline.md`, `kap5_5_vysledky_baseline.md` | ✅ | texty pre C (`kap5_5_…` sa v 2. fáze volal `kap6_vysledky.md`; názov sa uvoľnil pre 3. fázu) |
 
 Dôležité pre C:
 

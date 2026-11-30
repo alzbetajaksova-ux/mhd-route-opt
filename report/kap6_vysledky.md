@@ -1,39 +1,65 @@
-# 6 Výsledky baseline
+# 6.2 – 6.5 Výsledky experimentu
 
-Greedy bežal na každej zo 60 inštancií raz. Náhodné hľadanie bežalo so seedmi 0 –
-9 a rozpočtom 1 000 vyhodnotení, spolu 600 120 volaní `ohodnot` za 125 s.
-Priemerné f a prestupy sú iba z prípustných riešení. σ je priemerná smerodajná
-odchýlka f cez seedy. Úplné tabuľky (aj podľa času odchodu) sú v
-`results/baselines_summary.md`, boxplot je v `results/baselines_box.png`.
+<!-- Píše B. Iba fakty a čísla z results/; zhodnotenie, problémy a plán sú v
+kap6_zhodnotenie.md (C). 6.2 – 6.5 spolu najviac 1,5 strany. -->
 
-| metóda | skupina | prípustné riešenia | priem. f [min] | σ f cez seedy | priem. prestupy | iba pešo | čas behu [s] |
-|---|---|---|---|---|---|---|---|
-| greedy | K | 100 % | 24,0 | – | 0,06 | 50 % | 0,003 |
-| greedy | S | 100 % | 52,0 | – | 0,42 | 33 % | 0,005 |
-| greedy | D | 61 % | 82,4 | – | 1,55 | 28 % | 0,005 |
-| náhodné | K | 100 % | 24,9 | 0,9 | 0,04 | 53 % | 0,21 |
-| náhodné | S | 100 % | 60,7 | 9,7 | 0,37 | 50 % | 0,22 |
-| náhodné | D | 56 % | 97,7 | 19,0 | 1,58 | 23 % | 0,19 |
+## 6.2 Návrh experimentu
 
-Podiel prípustných **kandidátov** pri náhodnom hľadaní: K 8,7 – 24,2 %,
-S 5,3 – 6,4 %, D 1,8 – 1,9 %. Nedekódovateľných kandidátov je 57 – 77 %.
+Experiment porovnáva štyri metódy: greedy, náhodné hľadanie, IV-R a GA. Všetky bežia
+na tej istej sade 60 inštancií z kapitoly 3: 20 dvojíc štart–cieľ (K, S, D) v troch
+časoch odchodu (utorok 7:30 a 13:00, sobota 22:00). Každá metóda má rozpočet 1 000
+vyhodnotení. Počíta ich spoločný obal `Rozpocet` vrátane štartovacích kandidátov, takže
+porovnanie je férové. Greedy je deterministický, beží raz a použije iba 2 vyhodnotenia.
+Náhodné hľadanie, IV-R a GA bežia na každej inštancii 20-krát so seedmi 0 – 19. Spolu
+s greedy je to 3 660 behov a približne 3,6 milióna vyhodnotení. Pre každú inštanciu poznáme presné optimum f_opt z algoritmu RAPTOR
+(kapitola 6.1) a žiadny prípustný beh nesmie mať f < f_opt.
 
-**Interpretácia.**
+**Metriky.**
 
-- **Greedy vs. náhodné.** Greedy je v porovnaní s mediánom náhodného hľadania
-  lepší na 28 inštanciách, rovnaký na 26 a horší na 6. Pritom je približne
-  50-krát rýchlejší a spotrebuje iba 2 vyhodnotenia namiesto 1 000.
-- **Kde greedy zlyháva.** Na dlhých trasách (D) skončil neprípustne v 7 z 18
-  prípadov a 5-krát bol horší než náhodné hľadanie. Krátkozraký výber úseku ho
-  zavedie na zastávky, odkiaľ sa nedá rozumne pokračovať.
-- **Náhodné hľadanie.** Vždy nájde prípustné riešenie pri K a S, pri D iba v 56 %
-  behov. Výsledky pri D silno kolíšu medzi seedmi (σ = 19 min).
-- **Iba pešo.** Na krátkych trasách vyhrá trasa iba pešo približne v polovici
-  prípadov u oboch metód.
-- **Časy odchodu.** V sobotu o 22:00 klesá podiel prípustných riešení náhodného
-  hľadania pri D na 47 % a stúpa podiel nedekódovateľných kandidátov na 77 %
-  (riedke spoje). Pri K je naopak podiel prípustných kandidátov najvyšší, lebo
-  časť náhodných trás je iba pešo.
-- **Opatrnosť pri porovnaní f.** Nižšie priemerné f pri D v sobotu (84,7 min
-  oproti 97 – 108 min cez týždeň) je skreslené tým, že sa priemerujú iba
-  prípustné, teda ľahšie inštancie.
+- **Kvalita:** podiel prípustných riešení, odchýlka od optima Δ = (f − f_opt) / f_opt
+  v percentách a úspešnosť, teda podiel behov s f − f_opt ≤ 0,01 min.
+- **Náklady:** čas behu, poradie vyhodnotenia, ktoré našlo najlepšie riešenie, a
+  najlepšie g po 10, 20, 50, 100, 200, 500 a 1 000 vyhodnoteniach (konvergencia).
+- **Stabilita:** medián a medzikvartilové rozpätie Δ cez behy a σ f, teda priemer cez
+  inštancie zo smerodajnej odchýlky f prípustných behov cez 20 seedov.
+- **Správanie metód** (podklad pre rozbor problémov): podiel nedekódovateľných a
+  neprípustných kandidátov počas behu, porušenia podľa obmedzení, podiel None
+  z operátorov okolia, počet reštartov IV-R, počet generácií GA a počet potomkov
+  lepších ako oba rodičia.
+
+Neprípustný beh nemá zmysluplnú odchýlku, preto mu priradíme Δ = ∞. Počíta sa do
+mediánu aj IQR, takže metóda, ktorá často skončí neprípustne, má horší medián.
+
+**Štatistické porovnanie.** Pre každú metódu a inštanciu vezmeme medián Δ cez behy.
+Dvojice metód porovnávame párovým Wilcoxonovým testom cez inštancie, spolu aj zvlášť
+pre K, S a D, na hladine p < 0,05. Pri teste sa Δ = ∞ nahradí hodnotou väčšou ako
+každá konečná, čo test zvládne, lebo pracuje s poradím. Inštancie, na ktorých majú
+obe metódy rovnaký medián, sa vynechajú.
+
+**Kritériá vhodnosti** sme stanovili vopred. Metóda je vhodná, ak:
+
+1. v skupinách K a S nájde prípustné riešenie aspoň v 95 % behov,
+2. medián Δ je najviac 5 %,
+3. je štatisticky lepšia ako greedy aj náhodné hľadanie aspoň v skupinách S a D,
+4. σ f na dlhých trasách je menšia ako pri náhodnom hľadaní v 2. fáze (19 min).
+
+**Prostredie a reprodukovateľnosť.** Experiment spúšťa jeden príkaz
+`python scripts/run_experiments.py --procesy 4`. Behy sú rozdelené po inštanciách do
+štyroch procesov. Výsledky sú pri rovnakých seedoch totožné ako pri behu v jednom
+procese, líšia sa iba namerané časy. Merali sme na notebooku s procesorom AMD Ryzen 5
+7535HS (6 jadier), Python 3.12, pandas 3.1, NumPy 2.5 a SciPy 1.18. Výstupy sú
+v `results/`: `experimenty.csv` (riadok za beh), `konvergencia.csv`,
+`experimenty_summary.md` a grafy `konvergencia.png` a `odchylka_box.png`.
+
+## 6.3 Kvalita riešení
+
+<!-- B: doplní po plnom behu s results/referencia.csv – tabuľka metóda × skupina
+(% prípustných, medián Δ, úspešnosť), Wilcoxon, boxplot odchylka_box.png. -->
+
+## 6.4 Výpočtové náklady a konvergencia
+
+<!-- B: čas behu, vyhodnotenie s najlepším riešením, graf konvergencia.png, čas referencie (od C). -->
+
+## 6.5 Stabilita
+
+<!-- B: IQR Δ a σ f cez behy, kde metódy kolíšu najviac. -->

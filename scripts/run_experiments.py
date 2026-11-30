@@ -19,6 +19,10 @@ Spustenie (z koreňa repozitára):
         --instancie K01-ut0730,S01-ut0730,D01-ut0730        # rýchla skúška
     python scripts/run_experiments.py --iba-suhrn           # iba súhrn a grafy z CSV
 
+Ak results/referencia.csv príde až po experimente, stačí --iba-suhrn: doplní f_opt,
+delta_min, delta_pct a uspech do results/experimenty.csv (behy sú deterministické,
+netreba ich opakovať), urobí kontrolu f < f_opt a prepočíta súhrn aj grafy.
+
 Ak niektorý prípustný beh dá f < f_opt − 0,01, skript skončí s chybou
 (chyba v referencii alebo v modeli).
 """
@@ -366,7 +370,39 @@ def _p(p: float) -> str:
     return f"{p:.2g}".replace(".", ",")
 
 
-def suhrn(vystup: Path) -> None:
+def doplnit_referenciu(csv_cesta: Path, referencia: Path) -> None:
+    """Doplní f_opt, delta_min, delta_pct a uspech do hotového experimenty.csv.
+
+    Behy sú deterministické, takže keď referencia príde až po experimente,
+    netreba ich opakovať. Zároveň skontroluje, že žiadny prípustný beh nemá
+    f < f_opt − TOLERANCIA (inak skončí s chybou a CSV nezmení).
+    """
+    ref = nacitaj_referenciu(referencia)
+    if ref is None:
+        return
+    with open(csv_cesta, newline="", encoding="utf-8") as f:
+        riadky = list(csv.DictReader(f))
+    chyba = sorted({r["instancia"] for r in riadky} - set(ref))
+    if chyba:
+        raise SystemExit(f"referencia {referencia} nemá inštancie {chyba}")
+    for r in riadky:
+        f_opt = ref[r["instancia"]]
+        pripustny = r["pripustny"] == "1"
+        r["f"] = float(r["f"])
+        r["pripustny"] = int(pripustny)
+        r["f_opt"] = f_opt
+        r["delta_min"], r["delta_pct"], r["uspech"] = delta(r["f"], pripustny, f_opt)
+    skontroluj_optimum(riadky)
+    with open(csv_cesta, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=STLPCE)
+        w.writeheader()
+        w.writerows(riadky)
+    print(f"Referencia {referencia} doplnená do {csv_cesta}")
+
+
+def suhrn(vystup: Path, referencia: Path | None = None) -> None:
+    if referencia is not None:
+        doplnit_referenciu(vystup / "experimenty.csv", referencia)
     df = pd.read_csv(vystup / "experimenty.csv", dtype={"seed": "Int64"})
     df, zdroj = priprav(df)
     metody = [m for m in PORADIE_METOD if m in set(df.metoda)]
@@ -609,7 +645,7 @@ def main() -> int:
     vystup = Path(a.vystup)
     if not a.iba_suhrn:
         spusti(a, vystup)
-    suhrn(vystup)
+    suhrn(vystup, Path(a.referencia))
     return 0
 
 
