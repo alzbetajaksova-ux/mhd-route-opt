@@ -39,4 +39,22 @@ sobota 7:00).
 
 <!-- B: odsek o GA -->
 
-<!-- C: odsek o presnej referencii (RAPTOR) -->
+**Presná referencia optima** (`src/mhd/referencia.py`). Pre každú inštanciu počítame
+presné optimum f_opt algoritmom po kolách RAPTOR [3]. Vďaka nemu vieme, ako ďaleko sú
+metódy od najlepšej možnej trasy. Kolo k zodpovedá k jazdám a prebieha takto:
+
+- Zo zastávok, na ktorých sa v predošlom kole zlepšil čas pripravenosti na nástup, sa
+  skúsia všetky linky a všetky zastávky za nástupom.
+- Príchod určí tá istá funkcia `najblizsi_odchod` ako v dekóderi.
+- Prestup je chôdza do 400 m a τ = 60 s.
+- Na každej zastávke sa ponechá iba najskorší príchod.
+
+Optimum je minimum z (príchod_k − t₀)/60 + α · (k − 1) cez k = 1 … 4 a z trasy iba pešo.
+Optimálna trasa sa prepíše na kandidáta. Dekóder ho na všetkých 60 inštanciách ohodnotí
+presne na f_opt. Na testovacej sieti sa f_opt zhoduje s úplným prehľadávaním všetkých
+kandidátov do 4 úsekov: pre 72 dvojíc zastávok v 7 kombináciách dňa a času odchodu a pri
+4 iných nastaveniach parametrov. Výpočet trvá v mediáne 0,39 s na inštanciu
+(`results/referencia.csv`). Jedna inštancia (D04, sobota 22:00) nemá žiadnu prípustnú
+trasu. Referencia predpokladá, že skorší príchod na zastávku nikdy nevedie k neskoršiemu
+príchodu do cieľa (spoje sa nepredbiehajú). Správnosť preto kontroluje aj experiment:
+žiadny beh nesmie mať f < f_opt.
