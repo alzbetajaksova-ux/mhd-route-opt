@@ -61,6 +61,61 @@ Pozorovania pre rozbor problémov (C):
 - Operátory vracajú None v 40 – 53 % volaní: `odober_prestup` v 91 %,
   `pridaj_prestup` v 62 %, `vymen_linku` v 60 %.
 
+## Osoba B – GA a experiment
+
+| súbor | stav | poznámka |
+|---|---|---|
+| `src/mhd/metody/ga.py` | ✅ | GA: populácia 40, turnaj 3, kríženie v prestupnom bode 0,8, mutácia 0,25, elita 2 |
+| `tests/test_ga.py` | ✅ | 35 testov; GA = úplné prehľadávanie na 144 prípadoch toy siete (po + so) |
+| `tests/test_metody_zaklad.py` | ✏️ | `test_ga_je_zatial_hlavicka` nahradený `test_ga_je_v_registri` (GA už nie je hlavička) |
+| `report/kap6_1_metody.md` | ✅ | odsek o GA |
+| `scripts/run_experiments.py` | ✅ | CSV, konvergencia, súhrn (Wilcoxon, kritériá), grafy; `--procesy` na paralelný beh; bez referencie počíta Δ od najlepšieho známeho riešenia |
+| `results/experimenty*.csv`, `konvergencia.*`, `odchylka_box.png` | ✅ | plný beh (20 behov, 352 s s `--procesy 4`); f_opt z `results/referencia.csv` (C) doplnené cez `--iba-suhrn`, kontrola f ≥ f_opt prešla |
+| `requirements.txt`, `README.md` | ✅ | `scipy`; príkaz a prepínače `run_experiments.py` |
+| `report/kap6_vysledky.md` | ✅ | 6.2 – 6.5 hotové (čísla z `results/experimenty_summary.md`) |
+
+Výsledky experimentu (Δ od presného optima f_opt) – pre C do 6.6 – 6.8:
+
+- Prípustné na D: greedy 61 %, náhodné 57 %, IV-R 63 %, GA 77 %; na K a S všetky 100 %.
+- Medián Δ na D: greedy 57,0 %, náhodné 99,8 %, IV-R 33,2 %, GA 24,9 %. Úspešnosť spolu:
+  greedy 50 %, náhodné 31 %, IV-R 50 %, GA 57 %.
+- Wilcoxon: GA lepšia ako IV-R aj greedy na D (8 / 0, p = 0,012) a spolu (10 / 0, p = 0,005);
+  ako náhodné na S a D (14 / 0). Na K a S sa GA, IV-R a greedy významne nelíšia.
+- Kritériá 1, 2, 4 spĺňa GA aj IV-R; kritérium 3 nesplní ani jedna (na S nie je lepšia ako
+  greedy – greedy je optimálny na 30 zo 60 inštancií).
+- σ f na D: IV-R 2,7 min, GA 9,2 min, náhodné 17,0 min.
+- D04-so2200 nemá prípustnú trasu (f_opt = ∞), vynechaná z Δ.
+
+Dôležité pre A a C:
+
+- `info` GA (JSON): `generacie`, `generacia_najlepsieho` (0 = počiatočná populácia),
+  `krizenia_s_bodom`, `krizenia_bez_bodu`, `opravene`, `opravy_neuspesne`, `mutacie`,
+  `mutacie_bez_suseda`, `volania_operatorov`, `none_z_operatorov`,
+  `potomkovia_vyhodnoteni`, `potomkovia_lepsi_ako_rodicia`, `kopie_bez_vyhodnotenia`,
+  `nahradene_duplicity`, `nedekodovatelne_nove`, `imigranti`, `parametre`.
+- Nezmenená kópia rodiča sa nevyhodnocuje (prevezme jeho hodnotenie) – rozpočet ide
+  iba na nové genotypy.
+
+Predbežná kontrola (60 inštancií × 3 seedy, rozpočet 1 000; **nie** výsledky experimentu):
+
+| skupina | prípustné GA / IV-R | GA vs. greedy (lepšie / horšie) | GA vs. náhodné | GA vs. IV-R | medián času GA |
+|---|---|---|---|---|---|
+| K | 54 / 54 z 54 | 2 / 0 | 17 / 1 | 2 / 0 | 0,26 s |
+| S | 72 / 72 z 72 | 11 / 0 | 39 / 2 | 11 / 0 | 0,25 s |
+| D | 43 / 36 z 54 | 25 / 0 | 47 / 3 | 23 / 1 | 0,25 s |
+
+Pozorovania pre rozbor problémov (C), priemer na beh:
+
+- ~21 generácií; najlepšie riešenie sa nájde v priemere v 2,5. generácii.
+- 311 nahradených duplicít – populácia rýchlo konverguje. Noví jedinci z
+  `nahodny_kandidat` sú často nedekódovateľní: 524 nedekódovateľných pokusov na beh,
+  teda polovica rozpočtu ide na kandidátov s g = inf.
+- Kríženie nájde prestupný bod v 40 % prípadov (268 s bodom / 394 bez bodu); 15
+  potomkov treba opraviť a 16 sa opraviť nedá.
+- Z 248 vyhodnotených potomkov je 23 lepších ako oba rodičia (9 %); 266 potomkov sú
+  kópie rodičov.
+- Operátory pri mutácii vracajú None v 58 % volaní.
+
 # 2. fáza
 
 ## Osoba A – model ✅ hotové
@@ -100,7 +155,7 @@ Dôležité pre B a C:
 | `tests/test_instances.py`, `tests/test_baselines.py` | ✅ | `pytest` prechádza (64 testov) |
 | `scripts/run_baselines.py`, `results/baselines.csv`, `baselines_summary.md`, `baselines_box.png` | ✅ | 600 120 vyhodnotení, ~2 min |
 | `README.md` | ✅ | vrátane sekcií C (`demo_examples.py`, `bench_eval.py`) |
-| `report/kap3_instancie.md`, `kap5_baseline.md`, `kap6_vysledky.md` | ✅ | texty pre C |
+| `report/kap3_instancie.md`, `kap5_baseline.md`, `kap5_5_vysledky_baseline.md` | ✅ | texty pre C (`kap5_5_…` sa v 2. fáze volal `kap6_vysledky.md`; názov sa uvoľnil pre 3. fázu) |
 
 Dôležité pre C:
 
