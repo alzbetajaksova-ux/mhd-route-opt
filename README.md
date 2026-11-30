@@ -11,7 +11,7 @@ variant 1B. Pre štart, cieľ, dátum a čas odchodu hľadáme trasu MHD
 Fáza 2 obsahuje model problému (načítanie GTFS, dekóder, f a g), 60 inštancií
 a dve porovnávacie metódy (náhodné hľadanie a greedy).
 
-## Prehľad pre hodnotenie (odovzdávka 2)
+## Prehľad pre hodnotenie (odovzdávky 2 a 3)
 
 **Obsah odovzdávky:** tento repozitár (kód, dáta, výsledky) a dokument
 `Zadanie2_Odovzdavka2_Analyza_a_baseline.pdf` – opravená analýza z 1. fázy (kap. 1 – 4)
@@ -31,6 +31,11 @@ súčasťou odovzdávky ani hodnotenia.
 | príklady, že výsledky zodpovedajú formulácii | `scripts/demo_examples.py`, `results/demo_examples.md` | kap. 5.3 | 5 trás porovnaných s cestovným poriadkom na imhd.sk |
 | výsledky baseline | `results/baselines.csv`, `results/baselines_summary.md` | kap. 5.5 | `python scripts/run_baselines.py` |
 | aspoň dve ďalšie metódy | príprava: `src/mhd/neighborhood.py`, meranie `results/bench.md` | kap. 5.6 | `python scripts/bench_eval.py` |
+| **3. odovzdávka:** implementácia oboch metód | `src/mhd/metody/ivr.py`, `ga.py`, spoločné rozhranie `zaklad.py` | kap. 6.1 | `tests/test_ivr.py`, `tests/test_ga.py` |
+| presná referencia optima (na posúdenie vhodnosti) | `src/mhd/referencia.py`, `results/referencia.csv` | kap. 6.1 | `python scripts/run_referencia.py`, `tests/test_referencia.py` – zhoda s úplným prehľadávaním |
+| test spolu s baseline: kvalita a výpočtové náklady | `scripts/run_experiments.py`, `results/experimenty_summary.md`, grafy v `results/` | kap. 6.2 – 6.4 | `python scripts/run_experiments.py --procesy 4` |
+| viac behov – stabilita | `results/experimenty.csv` (20 seedov na metódu a inštanciu) | kap. 6.5 | σ f a IQR Δ v `results/experimenty_summary.md` |
+| vhodnosť, problémy, vylepšenia, plán, rozhodnutie | – | kap. 6.6 – 6.8 | každé tvrdenie má číslo z `results/` |
 
 **Rýchla kontrola (asi 5 minút):** po inštalácii (nižšie) spustite
 
@@ -76,6 +81,7 @@ Obsahuje aj `matplotlib` pre graf `results/baselines_box.png`; bez neho
 | `pytest` | unit testy na malej testovacej sieti `tests/data/toy_gtfs/` | – | ~1 s |
 | `python scripts/check_model.py` | načíta GTFS, ohodnotí jednu ručnú trasu, zmeria vyhodnotenie | `data/cache/*.pkl` | ~5 s prvýkrát |
 | `python scripts/make_instances.py` | 60 inštancií (seed 42) | `data/instances.json` | ~5 s |
+| `python scripts/run_referencia.py` | presné optimum (RAPTOR) pre všetky inštancie; overí, že dekóder ohodnotí optimálnu trasu presne na f_opt | `results/referencia.csv`, `results/referencia_summary.md` | ~30 s |
 | `python scripts/run_baselines.py` | greedy + náhodné hľadanie (seedy 0–9, rozpočet 1 000) na všetkých inštanciách | `results/baselines.csv`, `results/baselines_summary.md`, `results/baselines_box.png` | ~2–3 min |
 | `python scripts/demo_examples.py` | 5 overených trás na reálnych dátach (ut 24. 11. 2026, 7:30) | `results/demo_examples.md` | ~1 s |
 | `python scripts/bench_eval.py` | meranie: načítanie GTFS, čas `ohodnot` na 10 000 náhodných kandidátoch, podiel prípustných, operátory okolia | `results/bench.md` | ~15 s |
@@ -108,6 +114,19 @@ neporušuje O2. Výsledky uloží do `results/bench.md`. Prepínače:
 `--pocet 10000` (počet kandidátov), `--pocet-op 2000` (na koľkých sa skúšajú
 operátory), `--seed 0`, `--vystup FILE`. Časy závisia od počítača; ostatné čísla sú
 pri rovnakom seede rovnaké.
+
+### Presná referencia – `scripts/run_referencia.py`
+
+`mhd.referencia.optimum(cp, p, par)` vypočíta algoritmom po kolách (RAPTOR) presné
+optimum f_opt pri tých istých pravidlách, aké používa dekóder. Vráti
+`Referencia(f_opt, kandidat, prestupy, cas_s, info)`; `f_opt = inf`, ak prípustná trasa
+neexistuje. Skript ju spustí pre všetky inštancie a pri každej overí, že
+`Hodnotitel.ohodnot(kandidat)` dá presne f_opt a že greedy nie je lepší. Ak kontrola
+zlyhá, skript skončí s chybou. Stĺpce `results/referencia.csv`: `instancia, skupina,
+cas, f_opt, prestupy, kandidat` (JSON `[[linka, nástup, výstup], …]`), `cas_s,
+iba_pesho, f_po_kolach` (JSON {počet jázd: najlepšie f}), `volani_najblizsi_odchod,
+f_greedy, greedy_optimalny`. Súbor číta `run_experiments.py` pri výpočte odchýlky
+od optima.
 
 ### Operátory okolia – `src/mhd/neighborhood.py`
 
@@ -172,7 +191,10 @@ src/mhd/
     random_search.py     nahodny_kandidat, nahodne_hladanie     (B)
     greedy.py            greedy                                 (B)
   neighborhood.py        operátory okolia                       (C)
-scripts/                 check_model, make_instances, run_baselines, demo_examples, bench_eval
+  metody/                spoločné rozhranie (zaklad.py), IV-R (ivr.py) (A), GA (ga.py) (B)
+  referencia.py          presné optimum – RAPTOR                (C)
+scripts/                 check_model, make_instances, run_baselines, demo_examples, bench_eval,
+                         run_referencia, run_experiments
 tests/                   pytest; tests/data/toy_gtfs/ = malá testovacia sieť
 results/                 výsledky behov
 ```
