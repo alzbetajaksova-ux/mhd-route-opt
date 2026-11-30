@@ -70,19 +70,21 @@ Pozorovania pre rozbor problémov (C):
 | `tests/test_metody_zaklad.py` | ✏️ | `test_ga_je_zatial_hlavicka` nahradený `test_ga_je_v_registri` (GA už nie je hlavička) |
 | `report/kap6_1_metody.md` | ✅ | odsek o GA |
 | `scripts/run_experiments.py` | ✅ | CSV, konvergencia, súhrn (Wilcoxon, kritériá), grafy; `--procesy` na paralelný beh; bez referencie počíta Δ od najlepšieho známeho riešenia |
-| `results/experimenty*.csv`, `konvergencia.*`, `odchylka_box.png` | 🟡 | predbežný plný beh (20 behov, 352 s s `--procesy 4`) s Δ od najlepšieho známeho riešenia; po príchode `results/referencia.csv` stačí `--iba-suhrn` (doplní f_opt do CSV, skontroluje f < f_opt, prepočíta súhrn) |
+| `results/experimenty*.csv`, `konvergencia.*`, `odchylka_box.png` | ✅ | plný beh (20 behov, 352 s s `--procesy 4`); f_opt z `results/referencia.csv` (C) doplnené cez `--iba-suhrn`, kontrola f ≥ f_opt prešla |
 | `requirements.txt`, `README.md` | ✅ | `scipy`; príkaz a prepínače `run_experiments.py` |
-| `report/kap6_vysledky.md` | 🟡 | 6.2 hotová; 6.3 – 6.5 po referencii |
+| `report/kap6_vysledky.md` | ✅ | 6.2 – 6.5 hotové (čísla z `results/experimenty_summary.md`) |
 
-Predbežný experiment (Δ od najlepšieho známeho riešenia, nie od f_opt):
+Výsledky experimentu (Δ od presného optima f_opt) – pre C do 6.6 – 6.8:
 
-- Prípustné riešenia na D: greedy 61 %, náhodné 57 %, IV-R 63 %, GA 77 %; na K a S všetky 100 %.
-- Medián Δ na D: greedy 44 %, náhodné 98 %, IV-R 33 %, GA 13 %.
-- Wilcoxon: GA je významne lepšia ako IV-R (D: 8 / 0 inštancií, p = 0,012), ako
-  náhodné (S, D) aj ako greedy na D; na K a S sa GA, IV-R a greedy takmer nelíšia.
-- Kritérium 3 zatiaľ nesplní ani GA, ani IV-R: na S nie sú lepšie ako greedy
-  (greedy je tam pravdepodobne blízko optima).
-- D04-so2200: žiadna metóda nenašla prípustnú trasu – C, over v referencii.
+- Prípustné na D: greedy 61 %, náhodné 57 %, IV-R 63 %, GA 77 %; na K a S všetky 100 %.
+- Medián Δ na D: greedy 57,0 %, náhodné 99,8 %, IV-R 33,2 %, GA 24,9 %. Úspešnosť spolu:
+  greedy 50 %, náhodné 31 %, IV-R 50 %, GA 57 %.
+- Wilcoxon: GA lepšia ako IV-R aj greedy na D (8 / 0, p = 0,012) a spolu (10 / 0, p = 0,005);
+  ako náhodné na S a D (14 / 0). Na K a S sa GA, IV-R a greedy významne nelíšia.
+- Kritériá 1, 2, 4 spĺňa GA aj IV-R; kritérium 3 nesplní ani jedna (na S nie je lepšia ako
+  greedy – greedy je optimálny na 30 zo 60 inštancií).
+- σ f na D: IV-R 2,7 min, GA 9,2 min, náhodné 17,0 min.
+- D04-so2200 nemá prípustnú trasu (f_opt = ∞), vynechaná z Δ.
 
 Dôležité pre A a C:
 

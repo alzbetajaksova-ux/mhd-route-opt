@@ -248,7 +248,10 @@ def _fmt(x, des=1, pct=False) -> str:
         return "–"
     if isinstance(x, float) and math.isinf(x):
         return "∞"
-    return f"{x:.{des}f}".replace(".", ",") + (" %" if pct else "")
+    s = f"{x:.{des}f}"
+    if s.startswith("-") and float(s) == 0:  # -0,0 z zaokrúhlenia f_opt na 6 desatinných miest
+        s = s[1:]
+    return s.replace(".", ",") + (" %" if pct else "")
 
 
 def _tabulka(hlavicka: list[str], riadky: list[list[str]]) -> str:

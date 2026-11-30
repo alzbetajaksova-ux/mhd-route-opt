@@ -53,13 +53,93 @@ v `results/`: `experimenty.csv` (riadok za beh), `konvergencia.csv`,
 
 ## 6.3 Kvalita riešení
 
-<!-- B: doplní po plnom behu s results/referencia.csv – tabuľka metóda × skupina
-(% prípustných, medián Δ, úspešnosť), Wilcoxon, boxplot odchylka_box.png. -->
+Inštancia D04-so2200 nemá podľa referencie žiadnu prípustnú trasu (f_opt = ∞). Žiadna
+metóda ju nenašla a z výpočtu Δ je vynechaná. Tabuľka 6.1 uvádza výsledky po skupinách,
+rozdelenie Δ zobrazuje graf `odchylka_box.png`.
+
+| metóda | prípustné K / S / D | medián Δ K / S / D | úspešnosť K / S / D | úspešnosť spolu |
+|---|---|---|---|---|
+| greedy | 100 / 100 / 61 % | 0,0 / 1,1 / 57,0 % | 89 / 46 / 17 % | 50 % |
+| náhodné | 100 / 100 / 57 % | 0,0 / 49,7 / 99,8 % | 72 / 20 / 3 % | 31 % |
+| IV-R | 100 / 100 / 63 % | 0,0 / 1,1 / 33,2 % | 90 / 46 / 17 % | 50 % |
+| GA | 100 / 100 / **77 %** | 0,0 / **0,6** / **24,9 %** | **94 / 50 / 29 %** | **57 %** |
+
+*Tabuľka 6.1: Kvalita podľa skupín (greedy 1 beh, ostatné 20 behov na inštanciu).*
+
+- **Greedy je silný baseline.** Optimum nájde na 30 zo 60 inštancií, a to už prvým
+  vyhodnotením.
+- **IV-R v kvalite greedy prakticky neprekoná.** Je lepší iba na 1 inštancii, rozdiel nie
+  je významný.
+- **GA je najlepšia metóda.** Optimum nájde aspoň raz na 49 inštanciách (IV-R na 35) a
+  na 30 inštanciách vo všetkých 20 behoch.
+
+**Wilcoxonov test (medián Δ na inštanciu):**
+
+- **GA vs. IV-R a GA vs. greedy:** na D je GA lepší na 8 inštanciách a horší na žiadnej
+  (p = 0,012). Spolu je lepší na 10 a horší na žiadnej (p = 0,005).
+- **GA vs. náhodné hľadanie:** GA je lepší na S (14/0, p < 0,001) aj na D (14/0, p < 0,001).
+- **Na K a S sa GA, IV-R a greedy významne nelíšia,** na S je to 1/0 alebo 0/0 inštancií
+  (p ≥ 0,32).
+
+Kritériá 1, 2 a 4 z kapitoly 6.2 spĺňa GA aj IV-R. Kritérium 3 nesplní ani jedna metóda,
+lebo na S nie je významne lepšia ako greedy.
 
 ## 6.4 Výpočtové náklady a konvergencia
 
-<!-- B: čas behu, vyhodnotenie s najlepším riešením, graf konvergencia.png, čas referencie (od C). -->
+**Čas behu.** Medián času jedného behu s 1 000 vyhodnoteniami je:
+
+| metóda | medián času behu |
+|---|---|
+| náhodné hľadanie | 0,27 s |
+| GA | 0,38 s |
+| IV-R | 0,42 s |
+| greedy (2 vyhodnotenia) | 0,007 s |
+
+Celý experiment trval 352 s na 4 procesoch. Referencia RAPTOR potrebuje 0,39 s na
+inštanciu (medián), čo je porovnateľné s jedným behom metaheuristiky.
+
+**Kedy metódy nájdu najlepšie riešenie** (medián poradia vyhodnotenia):
+
+- IV-R a GA nájdu na K a S najlepšie riešenie hneď vo vyhodnotení 1, teda je to
+  štartovací greedy.
+- Na D sa GA zlepšuje až neskôr, medián je 307. vyhodnotenie.
+- Náhodné hľadanie potrebuje na S 51 vyhodnotení a na D 378.
+
+**Konvergencia na D** (medián Δ, graf `konvergencia.png`):
+
+| metóda | po 10 | po 100 | po 200 | po 500 | po 1 000 |
+|---|---|---|---|---|---|
+| IV-R | 40,7 % | 33,2 % | 33,2 % | 33,2 % | 33,2 % |
+| GA | 57,0 % | 57,0 % | 39,0 % | 32,0 % | 24,9 % |
+| náhodné hľadanie | ∞ | ∞ | ∞ | 128,6 % | 99,8 % |
+
+- IV-R sa ustáli po 20 vyhodnoteniach a ďalší rozpočet už nevyužije.
+- GA sa do 100 vyhodnotení nezlepší, potom klesá až do konca rozpočtu.
+- Náhodné hľadanie má medián Δ konečný až po 500 vyhodnoteniach.
+
+Za jeden beh GA v priemere:
+
+- prejde 21 generácií,
+- vygeneruje 524 nedekódovateľných nových jedincov,
+- vytvorí 249 vyhodnotených potomkov, z toho 23 lepších ako oba rodičia.
 
 ## 6.5 Stabilita
 
-<!-- B: IQR Δ a σ f cez behy, kde metódy kolíšu najviac. -->
+| metóda | σ f na D | IQR Δ na D |
+|---|---|---|
+| IV-R | 2,7 min | 18,5 – ∞ % |
+| GA | 9,2 min | 0,0 – 58,2 % |
+| náhodné hľadanie | 17,0 min | 37,0 – ∞ % |
+
+Na K a S majú GA aj IV-R σ f najviac 3,1 min.
+
+**Prečo má IV-R menší rozptyl.** Väčšinou skončí v tom istom lokálnom optime ako greedy.
+Hornú hranicu IQR má ∞, lebo na D býva často neprípustný.
+
+**Kde GA kolíše.** Rozptyl GA je sústredený na niekoľko dlhých trás. Najväčšiu σ f má na
+D04-ut1300 (31,5 min) a D03-ut1300 (23,3 min). Na šiestich inštanciách D nájde prípustné
+riešenie iba v časti behov (od 20 do 90 %), napríklad D01-so2200 a D05-ut0730 len v 20 %.
+IV-R na nich nenájde prípustné riešenie nikdy, alebo len v 5 – 20 % behov.
+
+Všetky metódy kolíšu najviac na trasách D01, D04 a D05. Ich optimum má 1 – 2 prestupy,
+rovnako ako ostatné trasy D.
