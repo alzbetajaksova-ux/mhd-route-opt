@@ -4,6 +4,30 @@ Aktualizuje každý člen pri svojom pull requeste.
 
 # 3. fáza – prvé výsledky s navrhnutými metódami
 
+## Osoba C – referencia a vyhodnotenie
+
+| súbor | stav | poznámka |
+|---|---|---|
+| `src/mhd/referencia.py` | ✅ | `optimum(cp, p, par) -> Referencia(f_opt, kandidat, prestupy, cas_s, info)`; RAPTOR, 4 kolá |
+| `tests/test_referencia.py` | ✅ | 25 testov; toy: zhoda s úplným prehľadávaním (72 dvojíc × 7 dní/časov + 4 iné parametre); reálne: 5 inštancií |
+| `scripts/run_referencia.py`, `results/referencia.csv`, `referencia_summary.md` | ✅ | 60 inštancií, ~0,4 s na inštanciu |
+| `report/kap6_1_metody.md` – odsek o referencii | ✅ | |
+| `report/kap6_zhodnotenie.md` (6.6 – 6.8) | ✅ návrh | čísla z lokálneho behu `run_experiments.py` (feat/ga + referencia); 6.8 musí odsúhlasiť tím |
+| `README.md` | ✅ | príkaz `run_referencia.py`, riadky 3. odovzdávky v „Prehľad pre hodnotenie“ |
+| kapitola 6 v dokumente (docx + PDF) | ⏳ | čaká na 6.3 – 6.5 od B |
+
+Dôležité pre A a B:
+
+- `results/referencia.csv` má stĺpce `instancia` a `f_opt` (aj `inf`), ktoré číta
+  `run_experiments.py`. D04-so2200 nemá žiadnu prípustnú trasu (`f_opt = inf`).
+- Pri každej inštancii je overené, že `ohodnot(ref.kandidat).f == f_opt` a greedy nie je
+  lepší. Plný experiment (feat/ga + referencia, `--procesy 6`, 188 s) prešiel kontrolou
+  f ≥ f_opt bez chyby.
+- Greedy je optimálny iba v 30 z 59 inštancií (K 16/18, S 11/24, D 3/17). Medián Δ greedy
+  v D je 15 min.
+- Referencia predpokladá, že sa spoje tej istej linky nepredbiehajú (FIFO). Kontrolou je,
+  že žiadna metóda nenájde f < f_opt.
+
 ## Osoba A – spoločné rozhranie a IV-R ✅ hotové
 
 | súbor | stav | poznámka |
@@ -60,30 +84,6 @@ Pozorovania pre rozbor problémov (C):
 - Štart z `nahodny_kandidat` je často nedekódovateľný (15 – 24 pokusov na beh).
 - Operátory vracajú None v 40 – 53 % volaní: `odober_prestup` v 91 %,
   `pridaj_prestup` v 62 %, `vymen_linku` v 60 %.
-
-## Osoba C – referencia a vyhodnotenie
-
-| súbor | stav | poznámka |
-|---|---|---|
-| `src/mhd/referencia.py` | ✅ | `optimum(cp, p, par) -> Referencia(f_opt, kandidat, prestupy, cas_s, info)`; RAPTOR, 4 kolá |
-| `tests/test_referencia.py` | ✅ | 25 testov; toy: zhoda s úplným prehľadávaním (72 dvojíc × 7 dní/časov + 4 iné parametre); reálne: 5 inštancií |
-| `scripts/run_referencia.py`, `results/referencia.csv`, `referencia_summary.md` | ✅ | 60 inštancií, ~0,4 s na inštanciu |
-| `report/kap6_1_metody.md` – odsek o referencii | ✅ | |
-| `report/kap6_zhodnotenie.md` (6.6 – 6.8) | ✅ návrh | čísla z lokálneho behu `run_experiments.py` (feat/ga + referencia); 6.8 musí odsúhlasiť tím |
-| `README.md` | ✅ | príkaz `run_referencia.py`, riadky 3. odovzdávky v „Prehľad pre hodnotenie“ |
-| kapitola 6 v dokumente (docx + PDF) | ⏳ | čaká na 6.3 – 6.5 od B |
-
-Dôležité pre A a B:
-
-- `results/referencia.csv` má stĺpce `instancia` a `f_opt` (aj `inf`), ktoré číta
-  `run_experiments.py`. D04-so2200 nemá žiadnu prípustnú trasu (`f_opt = inf`).
-- Pri každej inštancii je overené, že `ohodnot(ref.kandidat).f == f_opt` a greedy nie je
-  lepší. Plný experiment (feat/ga + referencia, `--procesy 6`, 188 s) prešiel kontrolou
-  f ≥ f_opt bez chyby.
-- Greedy je optimálny iba v 30 z 59 inštancií (K 16/18, S 11/24, D 3/17). Medián Δ greedy
-  v D je 15 min.
-- Referencia predpokladá, že sa spoje tej istej linky nepredbiehajú (FIFO). Kontrolou je,
-  že žiadna metóda nenájde f < f_opt.
 
 # 2. fáza
 
