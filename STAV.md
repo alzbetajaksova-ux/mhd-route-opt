@@ -69,7 +69,9 @@ Pozorovania pre rozbor problémov (C):
 | `tests/test_ga.py` | ✅ | 35 testov; GA = úplné prehľadávanie na 144 prípadoch toy siete (po + so) |
 | `tests/test_metody_zaklad.py` | ✏️ | `test_ga_je_zatial_hlavicka` nahradený `test_ga_je_v_registri` (GA už nie je hlavička) |
 | `report/kap6_1_metody.md` | ✅ | odsek o GA |
-| `scripts/run_experiments.py`, `results/experimenty*.csv`, grafy | ⏳ | plný beh čaká na `results/referencia.csv` od C |
+| `scripts/run_experiments.py` | ✅ | CSV, konvergencia, súhrn (Wilcoxon, kritériá), grafy; `--procesy` na paralelný beh; bez referencie počíta Δ od najlepšieho známeho riešenia |
+| `results/experimenty*.csv`, `konvergencia.*`, `odchylka_box.png` | ⏳ | plný beh (20 behov) čaká na `results/referencia.csv` od C |
+| `requirements.txt`, `README.md` | ✅ | `scipy`; príkaz a prepínače `run_experiments.py` |
 | `report/kap6_vysledky.md` (6.2 – 6.5) | ⏳ | |
 
 Dôležité pre A a C:

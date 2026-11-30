@@ -79,9 +79,15 @@ Obsahuje aj `matplotlib` pre graf `results/baselines_box.png`; bez neho
 | `python scripts/run_baselines.py` | greedy + náhodné hľadanie (seedy 0–9, rozpočet 1 000) na všetkých inštanciách | `results/baselines.csv`, `results/baselines_summary.md`, `results/baselines_box.png` | ~2–3 min |
 | `python scripts/demo_examples.py` | 5 overených trás na reálnych dátach (ut 24. 11. 2026, 7:30) | `results/demo_examples.md` | ~1 s |
 | `python scripts/bench_eval.py` | meranie: načítanie GTFS, čas `ohodnot` na 10 000 náhodných kandidátoch, podiel prípustných, operátory okolia | `results/bench.md` | ~15 s |
+| `python scripts/run_experiments.py` | experiment 3. fázy: greedy, náhodné, IV-R a GA na 60 inštanciách, náhodné metódy 20 behov, rozpočet 1 000; odchýlka od optima z `results/referencia.csv` | `results/experimenty.csv`, `results/konvergencia.csv`, `results/experimenty_summary.md`, `results/konvergencia.png`, `results/odchylka_box.png` | ~15 min (s `--procesy 4` ~5 min) |
 
 Užitočné prepínače `run_baselines.py`: `--seedy 2 --rozpocet 200` (rýchla skúška),
 `--iba-suhrn` (prepočíta súhrn a graf z existujúceho CSV), `--vystup DIR`.
+`run_experiments.py`: `--metody greedy,nahodne,ivr,ga`, `--behy 20`, `--rozpocet 1000`,
+`--instancie K01-ut0730,D01-ut0730` (výber inštancií), `--procesy 4` (paralelne),
+`--iba-suhrn`, `--vystup DIR`. Ak `results/referencia.csv` ešte nie je, odchýlka sa
+počíta od najlepšieho známeho riešenia; ak prípustný beh nájde f < f_opt, skript skončí
+s chybou.
 `make_instances.py` má `--seed`. Všetky skripty majú pevný seed, takže
 opakované spustenie dá rovnaké výsledky (okrem nameraných časov behu).
 
