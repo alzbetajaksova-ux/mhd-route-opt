@@ -61,6 +61,47 @@ Pozorovania pre rozbor problémov (C):
 - Operátory vracajú None v 40 – 53 % volaní: `odober_prestup` v 91 %,
   `pridaj_prestup` v 62 %, `vymen_linku` v 60 %.
 
+## Osoba B – GA a experiment
+
+| súbor | stav | poznámka |
+|---|---|---|
+| `src/mhd/metody/ga.py` | ✅ | GA: populácia 40, turnaj 3, kríženie v prestupnom bode 0,8, mutácia 0,25, elita 2 |
+| `tests/test_ga.py` | ✅ | 35 testov; GA = úplné prehľadávanie na 144 prípadoch toy siete (po + so) |
+| `tests/test_metody_zaklad.py` | ✏️ | `test_ga_je_zatial_hlavicka` nahradený `test_ga_je_v_registri` (GA už nie je hlavička) |
+| `report/kap6_1_metody.md` | ✅ | odsek o GA |
+| `scripts/run_experiments.py`, `results/experimenty*.csv`, grafy | ⏳ | plný beh čaká na `results/referencia.csv` od C |
+| `report/kap6_vysledky.md` (6.2 – 6.5) | ⏳ | |
+
+Dôležité pre A a C:
+
+- `info` GA (JSON): `generacie`, `generacia_najlepsieho` (0 = počiatočná populácia),
+  `krizenia_s_bodom`, `krizenia_bez_bodu`, `opravene`, `opravy_neuspesne`, `mutacie`,
+  `mutacie_bez_suseda`, `volania_operatorov`, `none_z_operatorov`,
+  `potomkovia_vyhodnoteni`, `potomkovia_lepsi_ako_rodicia`, `kopie_bez_vyhodnotenia`,
+  `nahradene_duplicity`, `nedekodovatelne_nove`, `imigranti`, `parametre`.
+- Nezmenená kópia rodiča sa nevyhodnocuje (prevezme jeho hodnotenie) – rozpočet ide
+  iba na nové genotypy.
+
+Predbežná kontrola (60 inštancií × 3 seedy, rozpočet 1 000; **nie** výsledky experimentu):
+
+| skupina | prípustné GA / IV-R | GA vs. greedy (lepšie / horšie) | GA vs. náhodné | GA vs. IV-R | medián času GA |
+|---|---|---|---|---|---|
+| K | 54 / 54 z 54 | 2 / 0 | 17 / 1 | 2 / 0 | 0,26 s |
+| S | 72 / 72 z 72 | 11 / 0 | 39 / 2 | 11 / 0 | 0,25 s |
+| D | 43 / 36 z 54 | 25 / 0 | 47 / 3 | 23 / 1 | 0,25 s |
+
+Pozorovania pre rozbor problémov (C), priemer na beh:
+
+- ~21 generácií; najlepšie riešenie sa nájde v priemere v 2,5. generácii.
+- 311 nahradených duplicít – populácia rýchlo konverguje. Noví jedinci z
+  `nahodny_kandidat` sú často nedekódovateľní: 524 nedekódovateľných pokusov na beh,
+  teda polovica rozpočtu ide na kandidátov s g = inf.
+- Kríženie nájde prestupný bod v 40 % prípadov (268 s bodom / 394 bez bodu); 15
+  potomkov treba opraviť a 16 sa opraviť nedá.
+- Z 248 vyhodnotených potomkov je 23 lepších ako oba rodičia (9 %); 266 potomkov sú
+  kópie rodičov.
+- Operátory pri mutácii vracajú None v 58 % volaní.
+
 # 2. fáza
 
 ## Osoba A – model ✅ hotové

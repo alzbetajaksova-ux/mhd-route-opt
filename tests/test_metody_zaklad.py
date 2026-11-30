@@ -231,9 +231,10 @@ def test_adaptery_odmietnu_nezname_nastavenia(cp, hod):
             METODY[nazov](hod, cp, poz(cp, "01", "03"), PAR, preklep=1)
 
 
-def test_ga_je_zatial_hlavicka(cp, hod):
-    with pytest.raises(NotImplementedError):
-        METODY["ga"](hod, cp, poz(cp, "01", "03"), PAR)
+def test_ga_je_v_registri(cp, hod):
+    # GA implementuje B (podrobné testy v tests/test_ga.py); tu iba kontrakt
+    v = METODY["ga"](hod, cp, poz(cp, "01", "03"), PAR, rozpocet=50, seed=0)
+    assert v.metoda == "ga" and v.pocet_vyhodnoteni == 50
 
 
 def test_info_sa_da_ulozit_do_json(cp, hod):

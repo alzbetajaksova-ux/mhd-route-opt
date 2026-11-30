@@ -37,6 +37,37 @@ sobota 7:00).
 - Ak ani jeden z 20 štartovacích pokusov nie je dekódovateľný, metóda začne z posledného,
   aby nestratila zvyšok rozpočtu.
 
-<!-- B: odsek o GA -->
+**Genetický algoritmus (GA)** (`src/mhd/metody/ga.py`). Jedinec je kandidát s 0 – 4
+úsekmi a fitnes je g. Počiatočnú populáciu tvorí 40 jedincov: výsledok greedy a ďalší
+z `nahodny_kandidat`. Nedekódovateľného jedinca metóda nahradí novým, najviac 3 pokusy.
+V každej generácii prejdú 2 najlepší bez zmeny a ostatných nahradia potomkovia:
+
+- **Selekcia:** dvaja rodičia turnajom veľkosti 3 podľa g.
+- **Kríženie** (pravdepodobnosť 0,8) v prestupnom bode: úseky rodiča 1 po výstup a_i,
+  od ktorého je nástup b_j rodiča 2 najviac 400 m pešo, a ďalej úseky rodiča 2 od j.
+  Bod sa vyberá náhodne zo všetkých takých dvojíc (i, j). Ak žiadny neexistuje,
+  potomok je kópia rodiča 1.
+- **Oprava:** potomka s viac ako 4 úsekmi skracuje `odober_prestup`. Ak to nejde,
+  potomok je kópia rodiča 1.
+- **Mutácia** (pravdepodobnosť 0,25) je náhodný sused z operátorov okolia.
+- **Duplicity:** potomok s genotypom, ktorý už v novej populácii je, sa nahradí novým
+  jedincom z `nahodny_kandidat`.
+
+Kríženie, oprava aj mutácia zachovávajú O2 a dĺžku najviac 4 úseky. Pri rozpočte 1 000
+GA stihne približne 21 generácií. Parametre (populácia, turnaj, pravdepodobnosti,
+elita, pokusy) sa dajú meniť cez `**nastavenia`. Do `info` sa zapisujú počty generácií,
+krížení s bodom a bez bodu, opráv, mutácií, None z operátorov, potomkov lepších ako oba
+rodičia a nahradených duplicít. Na testovacej sieti GA s rozpočtom 300 našla presné
+optimum pre všetkých 72 dvojíc zastávok v pondelok aj v sobotu o 7:00.
+
+*Odchýlky od návrhu v 5.6.*
+
+- Potomok, ktorý je nezmenenou kópiou rodiča (bez kríženia alebo s krížením bez bodu
+  a bez mutácie), prevezme hodnotenie rodiča a nevyhodnocuje sa znova. Dekóder je
+  deterministický, takže výsledok sa nemení a rozpočet sa míňa iba na nové genotypy.
+- Ak by celá generácia vznikla iba z kópií (bez jediného vyhodnotenia), najhorší
+  jedinec sa nahradí novým. Je to poistka, aby sa rozpočet vždy minul a metóda skončila.
+- Genotyp, ktorý už v populácii je, sa pri tvorbe nového jedinca vylosuje znova bez
+  vyhodnotenia, najviac 10-krát.
 
 <!-- C: odsek o presnej referencii (RAPTOR) -->
