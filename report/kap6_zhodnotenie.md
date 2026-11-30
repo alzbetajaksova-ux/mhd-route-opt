@@ -1,5 +1,7 @@
 # 6.6 – 6.8 Zhodnotenie, problémy a plán
 
+<!-- Podklad. Finálny zjednodušený text kapitoly 6 je report/kap6.md (ten ide do dokumentu). -->
+
 <!-- Píše C. Čísla sú z results/experimenty_summary.md, results/experimenty.csv
 (stĺpec info) a results/referencia_summary.md. -->
 
@@ -34,7 +36,7 @@ optimálny iba v 11 z 24 inštancií a IQR jeho Δ siaha po 22,1 %.
 | problém | dôkaz (results/) | vylepšenie | overenie vo 4. fáze |
 |---|---|---|---|
 | IV-R uviazne v štarte z greedy | najlepšie riešenie z 1. behu v 96 % behov; medián Δ IV-R = greedy na 58 z 59 inštancií | perturbácia namiesto reštartu: z najlepšieho riešenia 2 – 3 náhodné operátory naraz (iterované lokálne hľadanie) | Wilcoxon IV-R vs. greedy v S a D |
-| susedia IV-R porušujú O1 | 73,4 % kandidátov IV-R je neprípustných, všetky s O1; neprípustné behy IV-R v D: 81× O1, 51× O6 | `zmen_vystup` a `zmen_nastup` vyberať iba do d_max (nie „prednostne“); nový operátor, ktorý z výstupu dokončí trasu greedy krokom | podiel O1 medzi kandidátmi IV-R |
+| susedia IV-R porušujú O1 | 73,4 % kandidátov IV-R je neprípustných, všetky s O1; neprípustné behy IV-R v D (bez D04-so2200, ktorá prípustnú trasu nemá): 77× O1, 35× O6 | `zmen_vystup` a `zmen_nastup` vyberať iba do d_max (nie „prednostne“); nový operátor, ktorý z výstupu dokončí trasu greedy krokom | podiel O1 medzi kandidátmi IV-R |
 | nedekódovateľní kandidáti z generátora | náhodné hľadanie 66,9 % nedekódovateľných (O3); IV-R 20,5 nedekódovateľných štartov na beh; GA 523,5 nedekódovateľných nových jedincov na beh | generátor, ktorý pri stavbe úseku overí `najblizsi_odchod` v časovom okne a končí skôr (kratšie trasy) | podiel nedekódovateľných, minutý rozpočet |
 | trasa iba pešo nemá susedov | IV-R v K: 63,5 reštartov a 58,0 prázdnych okolí na beh | operátor „pridaj prvý úsek“ pre kandidáta bez úsekov | počet prázdnych okolí |
 | operátory často vracajú None | IV-R 45,0 % (`odober_prestup` 90,7 %, `pridaj_prestup` 61,0 %, `vymen_linku` 57,4 %), GA 58,5 % | adaptívne pravdepodobnosti operátorov podľa úspešnosti | podiel None, zlepšujúce kroky |

@@ -1,5 +1,7 @@
 # 6.2 – 6.5 Výsledky experimentu
 
+<!-- Podklad. Finálny zjednodušený text kapitoly 6 je report/kap6.md (ten ide do dokumentu). -->
+
 <!-- Píše B. Iba fakty a čísla z results/; zhodnotenie, problémy a plán sú v
 kap6_zhodnotenie.md (C). 6.2 – 6.5 spolu najviac 1,5 strany. -->
 
@@ -66,7 +68,7 @@ rozdelenie Δ zobrazuje graf `odchylka_box.png`.
 
 *Tabuľka 6.1: Kvalita podľa skupín (greedy 1 beh, ostatné 20 behov na inštanciu).*
 
-- **Greedy je silný baseline.** Optimum nájde na 30 zo 60 inštancií, a to už prvým
+- **Greedy je silný baseline.** Optimum nájde na 30 z 59 inštancií s prípustnou trasou, a to už prvým
   vyhodnotením.
 - **IV-R v kvalite greedy prakticky neprekoná.** Je lepší iba na 1 inštancii, rozdiel nie
   je významný.

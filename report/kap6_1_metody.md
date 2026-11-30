@@ -1,5 +1,7 @@
 # 6.1 Implementácia metód
 
+<!-- Podklad. Finálny zjednodušený text kapitoly 6 je report/kap6.md (ten ide do dokumentu). -->
+
 <!-- Odseky: A – rozhranie a IV-R; B – GA; C – referencia. Každý najviac pol strany. -->
 
 **Spoločné rozhranie a rozpočet** (`src/mhd/metody/`). Všetky štyri metódy majú

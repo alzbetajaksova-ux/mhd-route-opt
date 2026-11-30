@@ -9,15 +9,17 @@ variant 1B. Pre štart, cieľ, dátum a čas odchodu hľadáme trasu MHD
 - nedekódovateľný kandidát (O2 – O4) má f = g = ∞.
 
 Fáza 2 obsahuje model problému (načítanie GTFS, dekóder, f a g), 60 inštancií
-a dve porovnávacie metódy (náhodné hľadanie a greedy).
+a dve porovnávacie metódy (náhodné hľadanie a greedy). Fáza 3 pridáva dve navrhnuté
+metódy (iteratívne vylepšovanie s reštartmi IV-R a genetický algoritmus GA), presné
+optimum každej inštancie (RAPTOR) a experiment so všetkými štyrmi metódami.
 
 ## Prehľad pre hodnotenie (odovzdávky 2 a 3)
 
-**Obsah odovzdávky:** tento repozitár (kód, dáta, výsledky) a dokument
-`Zadanie2_Odovzdavka2_Analyza_a_baseline.pdf` – opravená analýza z 1. fázy (kap. 1 – 4)
-doplnená o kapitolu 5 Implementácia modelu a overenie pomocou baseline. Interné
-podklady tímu (`docs/interne/`, `report/`, `STAV.md`) sú iba v git repozitári a nie sú
-súčasťou odovzdávky ani hodnotenia.
+**Obsah odovzdávky 3:** tento repozitár (kód, dáta, výsledky) a dokument
+`Zadanie2_Odovzdavka3_Prve_vysledky.pdf`. Dokument obsahuje opravenú analýzu
+(kap. 1 – 4), implementáciu modelu a baseline (kap. 5) a novú kapitolu 6 Prvé výsledky
+s navrhnutými metódami. Dokument 2. odovzdávky je v histórii gitu. Interné podklady
+tímu (`docs/interne/`, `report/`, `STAV.md`) nie sú súčasťou odovzdávky ani hodnotenia.
 
 | požiadavka zadania | kde v kóde | kde v správe | ako overiť |
 |---|---|---|---|
@@ -40,14 +42,20 @@ súčasťou odovzdávky ani hodnotenia.
 **Rýchla kontrola (asi 5 minút):** po inštalácii (nižšie) spustite
 
 ```bash
-pytest                              # 115 passed
+pytest                              # 260 passed
 python scripts/check_model.py       # 90 liniek, 1 375 zastávok, 35 932 spojov; jedna ohodnotená trasa
 python scripts/demo_examples.py     # 5 trás vrátane neprípustnej (O1) a nedekódovateľnej (O2)
 python scripts/run_baselines.py --seedy 2 --rozpocet 200 --vystup results/skuska   # rýchla skúška baseline
+python scripts/skuska_metod.py      # 3. fáza: greedy, náhodné hľadanie a IV-R na 3 inštanciách; „Kontrola kontraktu: OK“
+python scripts/run_experiments.py --behy 2 --instancie K01-ut0730,S01-ut0730,D01-ut0730 --vystup results/skuska   # rýchla skúška experimentu (~30 s)
 ```
 
-Úplný beh `python scripts/run_baselines.py` (asi 1–3 min) vytvorí presne tie isté
-čísla ako v `results/` a v kapitole 5.5 dokumentu; líšia sa iba namerané časy behu.
+Úplné behy vytvoria presne tie isté čísla ako v `results/` a v dokumente, líšia sa iba
+namerané časy behu: `python scripts/run_baselines.py` (kap. 5.5, asi 2 min),
+`python scripts/run_referencia.py` (presné optimá, asi 30 s) a
+`python scripts/run_experiments.py --procesy 4` (kap. 6, asi 6 – 8 min). Zhodu sme
+overili opakovaným behom: `referencia.csv`, `experimenty.csv` aj `konvergencia.csv`
+vyšli rovnako.
 
 ## Inštalácia
 
@@ -85,7 +93,9 @@ Obsahuje aj `matplotlib` pre graf `results/baselines_box.png`; bez neho
 | `python scripts/run_baselines.py` | greedy + náhodné hľadanie (seedy 0–9, rozpočet 1 000) na všetkých inštanciách | `results/baselines.csv`, `results/baselines_summary.md`, `results/baselines_box.png` | ~2–3 min |
 | `python scripts/demo_examples.py` | 5 overených trás na reálnych dátach (ut 24. 11. 2026, 7:30) | `results/demo_examples.md` | ~1 s |
 | `python scripts/bench_eval.py` | meranie: načítanie GTFS, čas `ohodnot` na 10 000 náhodných kandidátoch, podiel prípustných, operátory okolia | `results/bench.md` | ~15 s |
-| `python scripts/run_experiments.py` | experiment 3. fázy: greedy, náhodné, IV-R a GA na 60 inštanciách, náhodné metódy 20 behov, rozpočet 1 000; odchýlka od optima z `results/referencia.csv` | `results/experimenty.csv`, `results/konvergencia.csv`, `results/experimenty_summary.md`, `results/konvergencia.png`, `results/odchylka_box.png` | ~15 min (s `--procesy 4` ~5 min) |
+| `python scripts/run_experiments.py` | experiment 3. fázy: greedy, náhodné, IV-R a GA na 60 inštanciách, náhodné metódy 20 behov, rozpočet 1 000; odchýlka od optima z `results/referencia.csv` | `results/experimenty.csv`, `results/konvergencia.csv`, `results/experimenty_summary.md`, `results/konvergencia.png`, `results/odchylka_box.png` | ~15 min (s `--procesy 4` ~6 – 8 min) |
+| `python scripts/skuska_metod.py` | rýchla kontrola metód cez spoločné rozhranie (3 inštancie × 3 seedy) a kontraktu (rozpočet, história, zhoda adaptéra s náhodným hľadaním) | – (iba výpis) | ~5 s |
+| `python scripts/zloz_dokument.py` | vloží kapitolu 6 z `report/kap6.md` do Word dokumentu (pri opakovanom spustení ju nahradí); PDF sa uloží z Wordu | `Zadanie2_Odovzdavka3_Prve_vysledky.docx` | ~1 s |
 
 Užitočné prepínače `run_baselines.py`: `--seedy 2 --rozpocet 200` (rýchla skúška),
 `--iba-suhrn` (prepočíta súhrn a graf z existujúceho CSV), `--vystup DIR`.
@@ -181,6 +191,18 @@ g, volani = greedy(hod, cp, p, par)
 Každé vyhodnotenie kandidáta ide cez `Hodnotitel.ohodnot`, ktorý počíta volania
 (`pocet_vyhodnoteni`), takže rozpočet metód je férovo porovnateľný.
 
+Metódy 3. fázy majú spoločné rozhranie (`src/mhd/metody/`). Rozpočet za ne počíta
+objekt `Rozpocet`, ktorý metódu po minutí rozpočtu zastaví:
+
+```python
+from mhd.metody import METODY            # 'greedy', 'nahodne', 'ivr', 'ga'
+from mhd.referencia import optimum
+
+v = METODY["ga"](hod, cp, p, par, rozpocet=1000, seed=3)
+print(v.hodnotenie.f, v.pripustny, v.pocet_vyhodnoteni, v.vyhodnotenie_najlepsieho, v.info)
+print(optimum(cp, p, par).f_opt)        # presné optimum (RAPTOR)
+```
+
 ## Štruktúra repozitára
 
 ```
@@ -200,7 +222,9 @@ src/mhd/
   metody/                spoločné rozhranie (zaklad.py), IV-R (ivr.py) (A), GA (ga.py) (B)
   referencia.py          presné optimum – RAPTOR                (C)
 scripts/                 check_model, make_instances, run_baselines, demo_examples, bench_eval,
-                         run_referencia, run_experiments
+                         run_referencia, run_experiments, skuska_metod, zloz_dokument
 tests/                   pytest; tests/data/toy_gtfs/ = malá testovacia sieť
 results/                 výsledky behov
+report/                  texty kapitol (kap6.md = kapitola 6 dokumentu)
+Zadanie2_Odovzdavka3_Prve_vysledky.docx / .pdf   dokument odovzdávky 3
 ```

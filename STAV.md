@@ -4,6 +4,20 @@ Aktualizuje každý člen pri svojom pull requeste.
 
 # 3. fáza – prvé výsledky s navrhnutými metódami
 
+## Odovzdávka 3 – kontrolný zoznam (stav k 30. 11. 2026)
+
+| bod z plánu | stav | poznámka |
+|---|---|---|
+| `pytest` prejde (pôvodných 115 aj nové testy) | ✅ | 260 passed |
+| `run_referencia.py` vytvorí `referencia.csv` pre 60 inštancií | ✅ | opakovaný beh dal rovnaké f_opt |
+| `run_experiments.py` vytvorí výsledky, tabuľky a grafy; žiadny beh nemá f < f_opt | ✅ | opakovaný beh dal rovnaké výsledky vo všetkých 3 660 behoch (líšia sa iba časy) |
+| kapitola 6: kvalita, náklady, stabilita, zhodnotenie, problémy, plán, rozhodnutie | ✅ | `report/kap6.md` – zlúčené a zjednodušené texty A, B, C |
+| README: nové príkazy a riadky 3. odovzdávky v „Prehľad pre hodnotenie“ | ✅ | |
+| dokument premenovaný na odovzdávku 3, PDF z Wordu | ✅ | `Zadanie2_Odovzdavka3_Prve_vysledky.docx` / `.pdf`, 10 strán; vytvára `scripts/zloz_dokument.py` |
+| rozsah strán | ❓ | zadanie 3. fázy rozsah neuvádza; pri 2. odovzdávke platilo 4 – 6 strán – overiť v MS Teams |
+| rozhodnutie o metódach (6.8) odsúhlasené celým tímom | ❓ | návrh C, treba potvrdiť |
+| zip cez `git archive` a odovzdanie | ⏳ | po zlúčení do `main` |
+
 ## Osoba C – referencia a vyhodnotenie
 
 | súbor | stav | poznámka |
@@ -14,7 +28,7 @@ Aktualizuje každý člen pri svojom pull requeste.
 | `report/kap6_1_metody.md` – odsek o referencii | ✅ | |
 | `report/kap6_zhodnotenie.md` (6.6 – 6.8) | ✅ návrh | čísla overené voči výsledkom B vo feat/ga (zhoda vo všetkých 3 660 behoch); 6.8 musí odsúhlasiť tím |
 | `README.md` | ✅ | príkaz `run_referencia.py`, riadky 3. odovzdávky v „Prehľad pre hodnotenie“ |
-| kapitola 6 v dokumente (docx + PDF) | ⏳ | čaká na 6.3 – 6.5 od B |
+| kapitola 6 v dokumente (docx + PDF) | ✅ | zložila A (`report/kap6.md`, `scripts/zloz_dokument.py`) |
 
 Dôležité pre A a B:
 
@@ -34,7 +48,8 @@ Dôležité pre A a B:
 |---|---|---|
 | `src/mhd/metody/zaklad.py` | ✅ | kontrakt: `VysledokMetody`, `Rozpocet`, `RozpocetMinuty`; navyše `HodnotitelCezRozpocet`, `CestovnyPoriadokPamat` |
 | `src/mhd/metody/baseline.py` | ✅ | adaptéry `greedy`, `nahodne` (pôvodné funkcie nezmenené) |
-| `src/mhd/metody/__init__.py` | ✅ | `METODY = {'greedy', 'nahodne', 'ivr', 'ga'}`; `ga` je hlavička pre B |
+| `src/mhd/metody/__init__.py` | ✅ | `METODY = {'greedy', 'nahodne', 'ivr', 'ga'}` |
+| `report/kap6.md`, `scripts/zloz_dokument.py`, dokument odovzdávky 3 | ✅ | kapitola 6 zlúčená z textov A, B, C a vložená do Wordu |
 | `src/mhd/metody/ivr.py` | ✅ | IV-R, parametre `vzorka=15`, `stagnacia=100`, `max_pokusov_start=20` |
 | `tests/test_metody_zaklad.py`, `tests/test_ivr.py` | ✅ | 85 testov; IV-R = úplné prehľadávanie na všetkých 216 prípadoch toy siete |
 | `scripts/skuska_metod.py` | ✅ | rýchla kontrola na reálnych dátach (3 inštancie × 3 seedy, ~5 s) |
