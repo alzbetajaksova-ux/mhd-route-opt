@@ -40,7 +40,7 @@ optimálny iba v 11 z 24 inštancií a IQR jeho Δ siaha po 22,1 %.
 | operátory často vracajú None | IV-R 45,0 % (`odober_prestup` 90,7 %, `pridaj_prestup` 61,0 %, `vymen_linku` 57,4 %), GA 58,5 % | adaptívne pravdepodobnosti operátorov podľa úspešnosti | podiel None, zlepšujúce kroky |
 | GA predčasne konverguje | 310,2 nahradených duplicít na beh; najlepšie riešenie v priemere v 2,8. generácii z 21,2; lepších potomkov ako oba rodičia 23,2 z 249 vyhodnotených (9 %); kríženie nájde bod iba v 40,4 % | lokálne vylepšenie potomkov (memetický GA), imigranti z nového generátora namiesto duplicít | potomkovia lepší ako rodičia, Δ v D |
 | dlhé trasy ďaleko od optima | D: medián Δ GA 24,9 %, úspešnosť GA 29 %; v 4 zo 17 inštancií D nenašla optimum žiadna metóda v žiadnom behu; optimum má v 14 zo 17 inštancií D 1 prestup, kým 107 z 277 prípustných riešení GA v D má 2 – 3 prestupy | cielený operátor „vymeň dvojicu úsekov za jeden prestup“ medzi okolím štartu a cieľa | úspešnosť v D |
-| náklady | IV-R 0,31 s a GA 0,28 s na beh (medián), presná referencia 0,39 s na inštanciu | – (náklady sú nízke; pozri 6.8) | čas behu po úpravách |
+| náklady | IV-R 0,42 s a GA 0,38 s na beh (medián), presná referencia 0,39 s na inštanciu | – (náklady sú nízke; pozri 6.8) | čas behu po úpravách |
 
 Do plánu 4. fázy patria aj body presunuté z 3. fázy:
 

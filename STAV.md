@@ -12,7 +12,7 @@ Aktualizuje každý člen pri svojom pull requeste.
 | `tests/test_referencia.py` | ✅ | 25 testov; toy: zhoda s úplným prehľadávaním (72 dvojíc × 7 dní/časov + 4 iné parametre); reálne: 5 inštancií |
 | `scripts/run_referencia.py`, `results/referencia.csv`, `referencia_summary.md` | ✅ | 60 inštancií, ~0,4 s na inštanciu |
 | `report/kap6_1_metody.md` – odsek o referencii | ✅ | |
-| `report/kap6_zhodnotenie.md` (6.6 – 6.8) | ✅ návrh | čísla z lokálneho behu `run_experiments.py` (feat/ga + referencia); 6.8 musí odsúhlasiť tím |
+| `report/kap6_zhodnotenie.md` (6.6 – 6.8) | ✅ návrh | čísla overené voči výsledkom B vo feat/ga (zhoda vo všetkých 3 660 behoch); 6.8 musí odsúhlasiť tím |
 | `README.md` | ✅ | príkaz `run_referencia.py`, riadky 3. odovzdávky v „Prehľad pre hodnotenie“ |
 | kapitola 6 v dokumente (docx + PDF) | ⏳ | čaká na 6.3 – 6.5 od B |
 
