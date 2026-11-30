@@ -19,7 +19,10 @@ optimum každej inštancie (RAPTOR) a experiment so všetkými štyrmi metódami
 `Zadanie2_Odovzdavka3_Prve_vysledky.pdf`. Dokument obsahuje opravenú analýzu
 (kap. 1 – 4), implementáciu modelu a baseline (kap. 5) a novú kapitolu 6 Prvé výsledky
 s navrhnutými metódami. Dokument 2. odovzdávky je v histórii gitu. Interné podklady
-tímu (`docs/interne/`, `report/`, `STAV.md`) nie sú súčasťou odovzdávky ani hodnotenia.
+tímu (`docs/interne/`) sa do odovzdávacieho zipu nedostanú (`git archive` ich vynechá).
+Pracovné texty `report/` a `STAV.md` nie sú súčasťou hodnotenia – hodnotí sa dokument.
+
+Odovzdávací zip: `git archive --format=zip -o ../mhd-route-opt.zip HEAD`.
 
 | požiadavka zadania | kde v kóde | kde v správe | ako overiť |
 |---|---|---|---|
