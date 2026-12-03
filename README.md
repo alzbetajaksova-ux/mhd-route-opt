@@ -15,12 +15,14 @@ optimum každej inštancie (RAPTOR) a experiment so všetkými štyrmi metódami
 
 ## Prehľad pre hodnotenie (odovzdávky 2 a 3)
 
-**Obsah odovzdávky 3:** tento repozitár (kód, dáta, výsledky) a dokument
-`Zadanie2_Odovzdavka3_Prve_vysledky.pdf`. Dokument obsahuje opravenú analýzu
+**Obsah odovzdávky 3:** report `Zadanie2_Odovzdavka3_Report.pdf` (3 strany: použité
+metódy, tabuľka výsledkov, diskusia; zdroj `report/report3.md`, zloží ho
+`python scripts/zloz_report.py`) a tento repozitár ako zip (kód, dáta, výsledky).
+Úplná dokumentácia je v repozitári v súbore `Zadanie2_Odovzdavka3_Prve_vysledky.pdf`; obsahuje opravenú analýzu
 (kap. 1 – 4), implementáciu modelu a baseline (kap. 5) a novú kapitolu 6 Prvé výsledky
 s navrhnutými metódami. Dokument 2. odovzdávky je v histórii gitu. Interné podklady
 tímu (`docs/interne/`) sa do odovzdávacieho zipu nedostanú (`git archive` ich vynechá).
-Pracovné texty `report/` a `STAV.md` nie sú súčasťou hodnotenia – hodnotí sa dokument.
+Pracovné texty `report/` a `STAV.md` nie sú súčasťou hodnotenia.
 
 Odovzdávací zip: `git archive --format=zip -o ../mhd-route-opt.zip HEAD`.
 
@@ -229,5 +231,6 @@ scripts/                 check_model, make_instances, run_baselines, demo_exampl
 tests/                   pytest; tests/data/toy_gtfs/ = malá testovacia sieť
 results/                 výsledky behov
 report/                  texty kapitol (kap6.md = kapitola 6 dokumentu)
-Zadanie2_Odovzdavka3_Prve_vysledky.docx / .pdf   dokument odovzdávky 3
+Zadanie2_Odovzdavka3_Report.docx / .pdf          report odovzdávky 3 (2 – 3 strany)
+Zadanie2_Odovzdavka3_Prve_vysledky.docx / .pdf   úplná dokumentácia (kap. 1 – 6)
 ```
