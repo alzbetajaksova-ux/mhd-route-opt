@@ -50,6 +50,60 @@ k prípustnosti 22,2 % → 37,0 %; generátor: dekódovateľní 33,4 % → 100 %
 7,1 % → 44,5 %. O1 medzi susedmi ostáva ~90 % (jeden krok zriedka posunie koniec trasy
 pod 800 m od cieľa) – rieši to pokuta a štart, nie samotný operátor.
 
+## Osoba B – ILS, memetický GA a ladenie ✅ hotové
+
+| úloha | stav | súbory |
+|---|---|---|
+| ILS (kľúč `ils`): prijatie `lepsi` alebo `metropolis` (žíhanie, T0 → T0/100), perturbácia najlepšieho riešenia | ✅ | `src/mhd/metody/ils.py`; `ivr.py` bez zmeny („verzia 3“) |
+| memetický GA (kľúč `mga`): lokálne vylepšenie potomkov, obnova polovice populácie po stagnácii | ✅ | `src/mhd/metody/mga.py`; `ga.py` bez zmeny |
+| spoločné pomôcky (sady operátorov v1/v2, generátor, „rozbi a dostavaj“, štatistika operátorov) | ✅ | `src/mhd/metody/pomocne.py` |
+| testy: optimum na testovacej sieti (72 dvojíc × po, so, po + miera), rozpočet, reprodukovateľnosť, oba režimy ILS, D04-so2200 | ✅ | `tests/test_ils.py` (62), `tests/test_mga.py` (51) |
+| ladenie mriežkou na 12 ladiacich inštanciách × 5 seedov, poradie podľa mediánu Δ | ✅ | `scripts/ladenie.py` → `results/ladenie_{ils,mga}{.md,.csv,_behy.csv}` |
+| vyladené parametre | ✅ | `config/parametre_final.json` |
+| rozhodnutie ILS vs. žíhanie | ✅ | nižšie |
+| kapitoly 4.1, 4.2, 5, 10 a snímky B | ✅ | `report/final/kap4_1_ils.md`, `kap4_2_mga.md`, `kap5_experiment.md`, `kap10_rozdelenie.md`, `snimky_B.md` |
+| README: ladenie, nové riadky v „Prehľad pre hodnotenie“ | ✅ | `README.md` |
+| `tests/test_metody_zaklad.py` (súbor A) | ✏️ | `test_register_metod` očakáva aj `ils` a `mga` |
+
+**Rozhodnutie ILS vs. žíhanie (`results/ladenie_ils.md`):** finálna metóda je **ILS
+s prijatím `lepsi`** (vzorka 15, stagnácia 10, sila 3). Pravidlo z plánu: žíhanie,
+ak ILS `lepsi` nie je na ladiacich S a D lepší ako greedy. ILS `lepsi` je lepší na 6
+z 8 inštancií a horší na žiadnej, priemer mediánov Δ 3,80 % vs. 48,71 %, Wilcoxon
+p = 0,031. Žíhanie (najlepšie: vzorka 5, stagnácia 10, sila 3) má rovnaké priemerné
+poradie (40,6) a na S a D rovnaký priemer mediánov Δ (3,80 %), takže nič nepridáva.
+Pozor: proti náhodnému hľadaniu s generátorom v2 ILS na ladiacich inštanciách
+nevyhral (0 lepších / 1 horšia, 3,80 vs. 2,98 %). mGA áno (2 / 0, 0,00 vs. 2,98 %).
+
+**Odchýlky od plánu (zdôvodnené):**
+
+- **ILS začína aj z generátora, nielen pri neprípustnom greedy.** Greedy často vráti
+  prípustnú trasu iba pešo (D01L-so2200: 149 min pri optime 62 min). Každý jej sused
+  s jedným úsekom porušuje O1 (g ≥ 450), takže z nej lokálne hľadanie ani perturbácia
+  operátormi neuniknú. ILS preto vyhodnotí greedy a 20 kandidátov generátora v2 a začne
+  z najlepšieho.
+- **Perturbácia „rozbi a dostavaj“ namiesto 2 – 3 operátorov.** Odoberie posledných
+  r úsekov (r náhodne z 1 … `sila`) a trasu dostavia logikou generátora v2. Pôvodná
+  perturbácia operátormi je dostupná ako `perturbacia='operatory'`. Mutácia mGA
+  (sada v2) používa ten istý krok.
+- **Stagnácia ILS sa počíta od posledného zlepšenia v aktuálnom behu**, nie od
+  globálne najlepšieho riešenia. Inak by po prvom dobrom riešení nasledovala
+  perturbácia po každej vzorke.
+- **Mriežka ILS je väčšia ako v pláne** (96 kombinácií: vzorka {5, 10, 15, 25},
+  stagnácia {10, 20, 30, 50}, sila {2, 3, 4}, prijatie {lepsi, metropolis}). Pri
+  rýchlej skúške bol ILS slabší ako náhodné hľadanie s generátorom v2, preto sme
+  pridali menšiu vzorku a kratšiu stagnáciu.
+- **μ sme neladili**, ostáva 100 min ako u A. Všetkých 96 kombinácií ILS aj 24
+  kombinácií mGA nájde na ladiacich inštanciách D prípustné riešenie v 100 % behov,
+  takže μ nemá čo zlepšiť.
+
+**Pre C – ako to spustiť:** `METODY["ils"]` a `METODY["mga"]` s
+`Parametre(penalizacia="miera", mu=100.0)` a nastaveniami z
+`config/parametre_final.json` (`json.load(...)["ils"]`, `["mga"]`). Ablácia
+operátorov: nastavenie `operatory="v1"` / `"v2"` (pri v1 sa použije generátor v1 a
+perturbácia/mutácia operátormi). `scripts/skuska_metod.py --metody greedy,ils,mga`
+prejde s „Kontrola kontraktu: OK“. `info` oboch metód obsahuje pôvod najlepšieho riešenia,
+počet perturbácií/generácií, potomkov lepších ako rodičia a štatistiku operátorov.
+
 # 3. fáza – prvé výsledky s navrhnutými metódami
 
 ## Odovzdávka 3 – kontrolný zoznam (stav k 30. 11. 2026)

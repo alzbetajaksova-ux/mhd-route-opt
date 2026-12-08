@@ -13,7 +13,7 @@ Použitie (napr. v scripts/run_experiments.py):
 
 from collections.abc import Callable
 
-from mhd.metody import ga, ivr
+from mhd.metody import ga, ils, ivr, mga
 from mhd.metody.baseline import spusti_greedy, spusti_nahodne
 from mhd.metody.zaklad import (
     HodnotitelCezRozpocet,
@@ -27,6 +27,8 @@ METODY: dict[str, Callable[..., VysledokMetody]] = {
     "nahodne": spusti_nahodne,
     "ivr": ivr.spusti,
     "ga": ga.spusti,
+    "ils": ils.spusti,   # 4. fáza: iterované lokálne hľadanie (B)
+    "mga": mga.spusti,   # 4. fáza: memetický GA (B)
 }
 
 __all__ = [

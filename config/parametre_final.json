@@ -1,0 +1,14 @@
+{
+  "mga": {
+    "velkost_populacie": 20,
+    "p_ls": "najlepsi",
+    "ls_krokov": 10,
+    "p_mutacie": 0.5
+  },
+  "ils": {
+    "vzorka": 15,
+    "stagnacia": 10,
+    "sila": 3,
+    "prijatie": "lepsi"
+  }
+}
