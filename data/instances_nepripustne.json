@@ -1,0 +1,35 @@
+{
+  "seed": 42,
+  "pocet": 1,
+  "instancie": [
+    {
+      "id": "D04-so2200",
+      "skupina": "D",
+      "cas": "so2200",
+      "datum": "2026-11-28",
+      "cas_odchodu": 79200,
+      "cas_odchodu_hhmm": "22:00",
+      "start": [
+        48.12642,
+        17.118566
+      ],
+      "ciel": [
+        48.029003,
+        17.2352
+      ],
+      "vzdusna_vzdialenost_m": 13871.5,
+      "start_najblizsia": {
+        "stop_id": "000000007900004",
+        "nazov": "Farského",
+        "pesia_vzdialenost_m": 198.5
+      },
+      "ciel_najblizsia": {
+        "stop_id": "000000056800002",
+        "nazov": "Areál vod. športov",
+        "pesia_vzdialenost_m": 695.8
+      },
+      "start_zastavok_do_d_max": 26,
+      "ciel_zastavok_do_d_max": 4
+    }
+  ]
+}

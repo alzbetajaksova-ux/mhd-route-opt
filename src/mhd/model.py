@@ -94,6 +94,9 @@ class Hodnotenie:
         pripustny: True, ak kandidát spĺňa O1 – O6.
         dekodovatelny: False, ak pre niektorý úsek neexistuje spoj (O2 – O4).
         porusenia: porušené obmedzenia, napr. ['O1', 'O5'].
+        miera_porusenia: M – súčet pomerných prekročení limitov (O1, O5, O6);
+            0 pri prípustnom kandidátovi. Do g sa pripočíta μ · M iba pri
+            Parametre.penalizacia = 'miera'; počíta sa vždy (kvôli analýze).
     """
 
     itinerar: list[CastTrasy]
@@ -105,3 +108,4 @@ class Hodnotenie:
     pripustny: bool
     dekodovatelny: bool
     porusenia: list[str] = field(default_factory=list)
+    miera_porusenia: float = 0.0

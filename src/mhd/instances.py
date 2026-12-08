@@ -143,15 +143,29 @@ def generuj_dvojice(
     dvojice = []
     for pasmo in pasma:
         for i in range(1, pasmo.pocet + 1):
-            start = _nahodny_bod(cp, zastavky, par, rng)
-            for _ in range(_MAX_POKUSOV):
-                ciel = _nahodny_bod(cp, zastavky, par, rng)
-                if pasmo.od_m <= geo.haversine_m(start, ciel) < pasmo.do_m:
-                    break
-            else:
-                raise RuntimeError(f"pásmo {pasmo.prefix}: nenašiel sa cieľ v rozsahu vzdialeností")
+            start, ciel = nahodna_dvojica(cp, zastavky, par, pasmo, rng)
             dvojice.append((f"{pasmo.prefix}{i:02d}", start, ciel))
     return dvojice
+
+
+def nahodna_dvojica(
+    cp: CestovnyPoriadok,
+    zastavky: list[str],
+    par: Parametre,
+    pasmo: Pasmo,
+    rng: random.Random,
+) -> tuple[tuple[float, float], tuple[float, float]]:
+    """Jedna dvojica (štart, cieľ) so vzdušnou vzdialenosťou v pásme.
+
+    Používa ju generuj_dvojice aj náhrada neriešiteľnej inštancie
+    (scripts/make_instances.py); poradie volaní rng je rovnaké ako v 2. fáze.
+    """
+    start = _nahodny_bod(cp, zastavky, par, rng)
+    for _ in range(_MAX_POKUSOV):
+        ciel = _nahodny_bod(cp, zastavky, par, rng)
+        if pasmo.od_m <= geo.haversine_m(start, ciel) < pasmo.do_m:
+            return start, ciel
+    raise RuntimeError(f"pásmo {pasmo.prefix}: nenašiel sa cieľ v rozsahu vzdialeností")
 
 
 def generuj_instancie(

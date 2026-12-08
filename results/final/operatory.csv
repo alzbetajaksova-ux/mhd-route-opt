@@ -1,0 +1,20 @@
+druh,verzia,nazov,volania,none,susedia,nedekodovatelne,o1,pripustne,lepsie,cas_s
+operator,v1,náhodný sused,1800,354,1446,159,1175,111,446,0.1134
+operator,v1,odober_prestup,1800,984,816,29,773,14,782,0.0206
+operator,v1,posun_prestupu,1800,434,1366,48,1266,52,94,0.1132
+operator,v1,pridaj_prestup,1800,1729,71,30,0,41,0,0.0068
+operator,v1,vymen_linku,1800,922,878,346,505,27,164,0.0281
+operator,v1,zmen_nastup,1800,650,1150,124,932,93,75,0.2232
+operator,v1,zmen_vystup,1800,446,1354,29,1172,151,688,0.0348
+operator,v2,nahrad_dva_prestupy,1800,531,1269,0,1238,31,1156,3.1227
+operator,v2,náhodný sused,1800,49,1751,0,1584,166,784,1.2334
+operator,v2,odober_prestup,1800,1001,799,0,784,15,794,0.0475
+operator,v2,oprav_o1,1800,672,1128,0,1016,110,1079,0.0967
+operator,v2,posun_prestupu,1800,437,1363,0,1308,54,111,0.3303
+operator,v2,pridaj_prestup,1800,1744,56,0,0,56,1,0.031
+operator,v2,pridaj_prvy_usek,1800,1496,304,0,266,38,20,0.5352
+operator,v2,vymen_linku,1800,1081,719,0,689,30,232,0.0793
+operator,v2,zmen_nastup,1800,680,1120,0,1024,95,106,0.325
+operator,v2,zmen_vystup,1800,448,1352,0,1195,155,712,0.1049
+generator,v1,,12000,800,,7996,3022,856,,0.5204
+generator,v2,,12000,800,,0,6513,5334,,2.7022
