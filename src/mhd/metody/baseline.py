@@ -14,7 +14,7 @@ Implementuje osoba A. Pôvodné funkcie greedy() a nahodne_hladanie() sa nemenia
 import random
 
 from mhd.baselines.greedy import greedy
-from mhd.baselines.random_search import Pamat, nahodny_kandidat
+from mhd.baselines.random_search import PamatV2, vyber_generator
 from mhd.evaluate import Hodnotitel
 from mhd.gtfs import CestovnyPoriadok
 from mhd.metody.zaklad import HodnotitelCezRozpocet, Rozpocet, RozpocetMinuty, VysledokMetody
@@ -64,12 +64,16 @@ def spusti_nahodne(
 ) -> VysledokMetody:
     """Náhodné hľadanie z 2. fázy cez spoločné rozhranie (s históriou zlepšení).
 
-    Generuje nahodny_kandidat a hodnotí ho, kým neminie celý rozpočet.
+    Generuje kandidátov a hodnotí ich, kým neminie celý rozpočet.
+    nastavenia: generator = 'v1' (predvolene, nahodny_kandidat ako v 2. a 3.
+    fáze) alebo 'v2' (nahodny_kandidat_v2, iba dekódovateľné úseky).
     """
+    generator = nastavenia.pop("generator", "v1")
     _bez_nastaveni("nahodne", nastavenia)
+    gen = vyber_generator(generator)
     rz = Rozpocet(hodnotitel, p, rozpocet)
     rng = random.Random(seed)
-    pamat = Pamat(cp, p)
+    pamat = PamatV2(cp, p)
     while rz.zostava > 0:
-        rz.ohodnot(nahodny_kandidat(cp, p, par, rng, pamat))
-    return rz.vysledok("nahodne")
+        rz.ohodnot(gen(cp, p, par, rng, pamat))
+    return rz.vysledok("nahodne", {"generator": generator})

@@ -27,6 +27,7 @@ def test_parametre_predvolene():
     assert (p.d_max, p.d_prestup) == (800.0, 400.0)
     assert (p.min_prestup, p.max_prestupov, p.horizont) == (60, 3, 10800)
     assert (p.penalizacia_prestupu, p.penalizacia_porusenia) == (5.0, 200.0)
+    assert (p.penalizacia, p.mu) == ("pocet", 100.0)  # 4. fáza: predvolene ako doteraz
 
 
 def test_polia_tried():
@@ -38,7 +39,7 @@ def test_polia_tried():
     ]
     assert polia(Hodnotenie) == [
         "itinerar", "celkovy_cas_s", "prestupy", "chodza_m",
-        "f", "g", "pripustny", "dekodovatelny", "porusenia",
+        "f", "g", "pripustny", "dekodovatelny", "porusenia", "miera_porusenia",
     ]
 
 

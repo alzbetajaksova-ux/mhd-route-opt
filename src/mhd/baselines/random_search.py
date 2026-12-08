@@ -26,6 +26,12 @@ MAX_USEKOV = 4
 P_IBA_PESO = 0.05         # pravdepodobnosť trasy iba pešo
 P_KONIEC_PRI_CIELI = 0.5  # pravdepodobnosť skončiť, ak je výstup do d_max od cieľa
 
+# generátor v2 (4. fáza, osoba A)
+MAX_POKUSOV_USEK = 30     # koľko (nástup, linka, výstup) skúsi, kým nájde spoj v okne
+P_K_CIELU = 0.5           # pravdepodobnosť vybrať výstup z K_CIELU najbližších k cieľu
+K_CIELU = 5
+GENERATORY = ("v1", "v2")
+
 
 class Pamat:
     """Pamäť odpovedí cestovného poriadku pre jednu požiadavku (zrýchlenie).
@@ -108,6 +114,105 @@ def nahodny_kandidat(
     return Kandidat(useky)
 
 
+# ------------------------------------------------------------ generátor v2 (4. fáza)
+class PamatV2(Pamat):
+    """Pamat doplnená o zoznamy výstupov zoradené podľa vzdialenosti k cieľu.
+
+    Dá sa použiť aj s nahodny_kandidat (v1) – správa sa rovnako ako Pamat.
+    """
+
+    def __init__(self, cp: CestovnyPoriadok, p: Poziadavka):
+        super().__init__(cp, p)
+        self._k_cielu: dict[tuple[str, str], list[str]] = {}
+        self._okolie_presne: dict[tuple, list[tuple[str, float]]] = {}
+
+    def k_cielu(self, linka: str, zastavka: str, za: list[str], par: Parametre) -> list[str]:
+        """Zastávky za nástupom zoradené od najbližšej k cieľu (pešia vzdialenosť)."""
+        kluc = (linka, zastavka)
+        if kluc not in self._k_cielu:
+            self._k_cielu[kluc] = sorted(
+                za, key=lambda v: (geo.pesia_vzdialenost_m(self.cp.suradnice(v), self.p.ciel, par), v))
+        return self._k_cielu[kluc]
+
+    def okolie_presne(self, bod: tuple[float, float], max_m: float,
+                      par: Parametre) -> list[tuple[str, float]]:
+        """[(stop_id, pešia vzdialenosť)] do max_m, vzdialenosť ako v dekóderi (bod → zastávka)."""
+        kluc = (bod, max_m)
+        if kluc not in self._okolie_presne:
+            self._okolie_presne[kluc] = [
+                (z, d) for z in self.okolie(bod, max_m + 1.0)
+                if (d := geo.pesia_vzdialenost_m(bod, self.cp.suradnice(z), par)) <= max_m]
+        return self._okolie_presne[kluc]
+
+
+def nahodny_kandidat_v2(
+    cp: CestovnyPoriadok,
+    p: Poziadavka,
+    par: Parametre,
+    rng: random.Random,
+    pamat: Pamat | None = None,
+) -> Kandidat:
+    """Náhodný kandidát iba z dekódovateľných úsekov (4. fáza).
+
+    Postup: s pravdepodobnosťou 0,05 trasa iba pešo. Inak od štartu po úsekoch:
+    náhodná zastávka do d_max (pri prestupe do d_prestup od výstupu), náhodná
+    linka a výstup – s pravdepodobnosťou P_K_CIELU jeden z K_CIELU zastávok
+    linky najbližších k cieľu, inak ľubovoľný. Úsek sa prijme, iba ak má spoj
+    v časovom okne rovnako ako v dekóderi (chôdza, min_prestup, odchod aj
+    príchod najneskôr t0 + H); inak skúsi inú trojicu (najviac MAX_POKUSOV_USEK).
+    Skončí, keď je výstup do d_max od cieľa, po 4 úsekoch alebo keď sa už nedá
+    pokračovať (bez úsekov vráti trasu iba pešo).
+
+    Kandidát je teda vždy dekódovateľný a spĺňa O1 pri štarte aj O5; porušiť
+    môže iba O1 pri cieli alebo O6 (príchod po chôdzi do cieľa). Spoje overuje
+    dotazmi na cestovný poriadok, nevolá Hodnotitel.ohodnot (rozpočet nemíňa).
+
+    Args:
+        cp, p, par, rng: ako nahodny_kandidat.
+        pamat: PamatV2 pre opakované volania (Pamat sa nahradí novou PamatV2).
+    """
+    if not isinstance(pamat, PamatV2):
+        pamat = PamatV2(cp, p)
+    if rng.random() < P_IBA_PESO:
+        return Kandidat([])
+
+    limit = p.cas_odchodu + par.horizont
+    useky: list[Usek] = []
+    bod, polomer, t = p.start, par.d_max, p.cas_odchodu
+    predosla: str | None = None
+    while len(useky) < MAX_USEKOV:
+        okolie = [(z, d) for z, d in pamat.okolie_presne(bod, polomer, par) if pamat.moznosti(z)]
+        if not okolie:
+            break
+        zvoleny = None
+        for _ in range(MAX_POKUSOV_USEK):
+            z, d = rng.choice(okolie)
+            linka, za = rng.choice(pamat.moznosti(z))
+            vyber = pamat.k_cielu(linka, z, za, par)[:K_CIELU] if rng.random() < P_K_CIELU else za
+            v = rng.choice(vyber)
+            chodza = 0 if z == predosla else geo.cas_chodze_s(d, par)
+            pripraveny = t + chodza + (par.min_prestup if useky else 0)
+            spoj = cp.najblizsi_odchod(linka, z, v, pripraveny, p.datum)
+            if spoj is not None and spoj[1] <= limit and spoj[2] <= limit:
+                zvoleny = (Usek(linka, z, v), spoj[2])
+                break
+        if zvoleny is None:
+            break
+        usek, t = zvoleny
+        useky.append(usek)
+        predosla, bod, polomer = usek.vystup, cp.suradnice(usek.vystup), par.d_prestup
+        if geo.pesia_vzdialenost_m(bod, p.ciel, par) <= par.d_max:
+            break
+    return Kandidat(useky)
+
+
+def vyber_generator(nazov: str):
+    """Generátor kandidátov podľa názvu: 'v1' (nahodny_kandidat) alebo 'v2'."""
+    if nazov not in GENERATORY:
+        raise ValueError(f"generator musí byť jeden z {GENERATORY}, nie {nazov!r}")
+    return nahodny_kandidat if nazov == "v1" else nahodny_kandidat_v2
+
+
 @dataclass
 class VysledokHladania:
     """Výsledok baseline metódy na jednej inštancii.
@@ -145,6 +250,7 @@ def nahodne_hladanie(
     par: Parametre,
     rozpocet: int = 1000,
     seed: int = 0,
+    generator: str = "v1",
 ) -> VysledokHladania:
     """Generuje náhodných kandidátov, kým neminie rozpočet; vráti najlepšieho podľa g.
 
@@ -161,12 +267,15 @@ def nahodne_hladanie(
         par: parametre.
         rozpocet: počet vyhodnotení (≥ 1).
         seed: seed generátora (rovnaký seed = rovnaký výsledok).
+        generator: 'v1' = nahodny_kandidat (2. a 3. fáza), 'v2' =
+            nahodny_kandidat_v2 (iba dekódovateľné úseky, 4. fáza).
     """
     if rozpocet < 1:
         raise ValueError("rozpocet musí byť aspoň 1")
+    gen = vyber_generator(generator)
     t = time.perf_counter()
     rng = random.Random(seed)
-    pamat = Pamat(cp, p)
+    pamat = PamatV2(cp, p)
     zaciatok = hodnotitel.pocet_vyhodnoteni
 
     najlepsi: Kandidat | None = None
@@ -175,7 +284,7 @@ def nahodne_hladanie(
     porusenia: Counter = Counter()
 
     while hodnotitel.pocet_vyhodnoteni - zaciatok < rozpocet:
-        k = nahodny_kandidat(cp, p, par, rng, pamat)
+        k = gen(cp, p, par, rng, pamat)
         h = hodnotitel.ohodnot(k, p)
         porusenia.update(h.porusenia)
         if not h.dekodovatelny:

@@ -25,6 +25,13 @@ class Parametre:
             odchod každého spoja najneskôr t0 + H (dekóder).
         penalizacia_prestupu: penalizácia prestupu α [min] v f(x).
         penalizacia_porusenia: penalizácia porušenia λ [min] v g(x).
+        penalizacia: spôsob pokuty v g(x) (4. fáza):
+            'pocet' – g = f + λ · V (počet porušených obmedzení, ako v 2. a 3. fáze),
+            'miera' – g = f + λ · V + μ · M, kde M je súčet pomerných prekročení
+            limitov (pozri Hodnotitel.ohodnot). Prípustný kandidát má M = 0,
+            takže f aj poradie prípustných kandidátov sa nemenia.
+        mu: váha miery porušenia μ [min] pri penalizacia = 'miera'; M = 1
+            znamená prekročenie limitu o 100 % (napr. chôdza 1 600 m pri d_max = 800 m).
     """
 
     rychlost_chodze: float = 1.3
@@ -36,3 +43,11 @@ class Parametre:
     horizont: int = 10800
     penalizacia_prestupu: float = 5.0
     penalizacia_porusenia: float = 200.0
+    penalizacia: str = "pocet"
+    mu: float = 100.0
+
+    def __post_init__(self) -> None:
+        if self.penalizacia not in ("pocet", "miera"):
+            raise ValueError(f"penalizacia musí byť 'pocet' alebo 'miera', nie {self.penalizacia!r}")
+        if self.mu < 0:
+            raise ValueError("mu musí byť ≥ 0")

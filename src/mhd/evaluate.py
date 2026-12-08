@@ -2,7 +2,15 @@
 
 f(x) = (príchod − t0) / 60 + α · P            [min]
 g(x) = f(x) + λ · V(x),  V = počet porušených z {O1, O5, O6}
+     (pri Parametre.penalizacia = 'miera' navyše + μ · M(x))
 Nedekódovateľný kandidát (O2 – O4): f = g = inf.
+
+Miera porušenia M(x) (4. fáza) je súčet pomerných prekročení limitov:
+    O1: (d − d_max) / d_max pre chôdzu štart → 1. nástup aj posledný výstup → cieľ,
+    O5: (d − d_prestup) / d_prestup pre každý peší prestup,
+    O6: (príchod − (t0 + H)) / H a (P − K_max) / K_max.
+Pokuta podľa počtu porušení dáva trase 900 m a 3,7 km od cieľa rovnaké g; miera
+porušenia ich odlíši, takže hľadanie vie, ktorým smerom sa blíži k prípustnosti.
 """
 
 import math
@@ -60,6 +68,7 @@ class Hodnotitel:
         useky = k.useky
         itinerar: list[CastTrasy] = []
         porusenia: list[str] = []
+        miera = 0.0  # súčet pomerných prekročení limitov
 
         # trasa iba pešo
         if not useky:
@@ -67,7 +76,8 @@ class Hodnotitel:
             itinerar.append(CastTrasy("chodza", "start", "ciel", t0, t0 + s, vzdialenost_m=d))
             if t0 + s > limit:
                 porusenia.append("O6")
-            return self._vysledok(itinerar, t0, t0 + s, 0, d, porusenia)
+                miera += (t0 + s - limit) / par.horizont
+            return self._vysledok(itinerar, t0, t0 + s, 0, d, porusenia, miera)
 
         prestupy = len(useky) - 1
         t = t0
@@ -85,14 +95,17 @@ class Hodnotitel:
                 d, s = self._chodza(p.start, cp.suradnice(u.nastup))
                 if d > par.d_max:
                     porusenia.append("O1")
+                    miera += (d - par.d_max) / par.d_max
                 od = "start"
             else:
                 if predosla == u.nastup:
                     d, s = 0.0, 0
                 else:
                     d, s = self._chodza(cp.suradnice(predosla), cp.suradnice(u.nastup))
-                if d > par.d_prestup and "O5" not in porusenia:
-                    porusenia.append("O5")
+                if d > par.d_prestup:
+                    miera += (d - par.d_prestup) / par.d_prestup
+                    if "O5" not in porusenia:
+                        porusenia.append("O5")
                 od = predosla
             if s > 0:  # nulovú chôdzu (štart/cieľ priamo na zastávke) nevypisujeme
                 itinerar.append(CastTrasy("chodza", od, u.nastup, t, t + s, vzdialenost_m=d))
@@ -118,8 +131,10 @@ class Hodnotitel:
 
         # chôdza do cieľa
         d, s = self._chodza(cp.suradnice(predosla), p.ciel)
-        if d > par.d_max and "O1" not in porusenia:
-            porusenia.append("O1")
+        if d > par.d_max:
+            miera += (d - par.d_max) / par.d_max
+            if "O1" not in porusenia:
+                porusenia.append("O1")
         if s > 0:
             itinerar.append(CastTrasy("chodza", predosla, "ciel", t, t + s, vzdialenost_m=d))
         chodza_m += d
@@ -127,10 +142,18 @@ class Hodnotitel:
 
         if prestupy > par.max_prestupov or t > limit:
             porusenia.append("O6")
-        return self._vysledok(itinerar, t0, t, prestupy, chodza_m, porusenia)
+            if prestupy > par.max_prestupov:
+                miera += (prestupy - par.max_prestupov) / max(par.max_prestupov, 1)
+            if t > limit:
+                miera += (t - limit) / par.horizont
+        return self._vysledok(itinerar, t0, t, prestupy, chodza_m, porusenia, miera)
 
-    def _vysledok(self, itinerar, t0, prichod, prestupy, chodza_m, porusenia) -> Hodnotenie:
-        f = (prichod - t0) / 60 + self.par.penalizacia_prestupu * prestupy
-        g = f + self.par.penalizacia_porusenia * len(porusenia)
+    def _vysledok(self, itinerar, t0, prichod, prestupy, chodza_m, porusenia,
+                  miera: float = 0.0) -> Hodnotenie:
+        par = self.par
+        f = (prichod - t0) / 60 + par.penalizacia_prestupu * prestupy
+        g = f + par.penalizacia_porusenia * len(porusenia)
+        if par.penalizacia == "miera":
+            g += par.mu * miera
         return Hodnotenie(itinerar, prichod - t0, prestupy, chodza_m, f, g,
-                          not porusenia, True, sorted(porusenia))
+                          not porusenia, True, sorted(porusenia), miera)
