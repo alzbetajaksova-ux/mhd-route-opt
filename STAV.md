@@ -117,7 +117,10 @@ Vetva `feat/experiment-v4` (stavia na `feat/metody-v4` od B).
 | kapitola 6 Výsledky, kapitola 7 Diskusia | ✅ | `report/final/kap6_vysledky.md`, `kap7_diskusia.md` |
 | čísla „po“ v kap. 8, 9, prílohe a snímkach A (`[C: …]`) | ✅ | `report/final/kap8_obmedzenia.md`, `kap9_spatna_vazba.md`, `priloha_navod.md`, `snimky_A.md` |
 | README: `run_final.py`, riadky 4. odovzdávky v „Prehľad pre hodnotenie“ | ✅ | `README.md` |
-| zložená správa (Word/PDF), prezentácia, zip | ⏳ | |
+| finálna správa (Word + PDF, 20 strán, kap. 1 – 10 + príloha) | ✅ | `scripts/zloz_dokument.py --final` → `Zadanie2_Finalna_odovzdavka.docx` / `.pdf`; kap. 5 (B): ablácia na 42, nie 35 inštanciách – opravené |
+| prezentácia (12 snímok, poradie A → B → C → A) a podklady C | ✅ | deck v Claude (odkaz v tímovej skupine), `report/final/snimky_C.md` s odpoveďami na otázky z obhajoby |
+| zip cez `git archive`, testy v rozbalenom zipe | ✅ | po zlúčení do `main` vytvoriť znova z `main` |
+| kap. 9 (A): riadok „odovzdávka 2“ má stále „[doplniť pripomienky, ak nejaké boli]“ | ⏳ | A: doplniť alebo napísať „bez pripomienok“ |
 
 **Hlavné výsledky (`results/final/summary.md`):**
 
@@ -134,8 +137,8 @@ Vetva `feat/experiment-v4` (stavia na `feat/metody-v4` od B).
   p_Holm ≤ 5,5 · 10⁻⁵); pokuta „miera“ proti „pocet“ významne nepomohla (ILS 4 / 3,
   mGA 1 / 3). Text kap. 9 (A) je podľa toho upravený v stĺpci „výsledok“.
 
-**Pre A a B:** ablácia beží na 42 inštanciách S a D (S 24 + D 18), nie na 35, ako uvádza
-plán a `report/final/kap5_experiment.md` – B, oprav číslo v kap. 5.
+**Pre A a B:** ablácia beží na 42 inštanciách S a D (S 24 + D 18), nie na 35, ako uvádzal
+plán; číslo v `report/final/kap5_experiment.md` som opravil (C).
 
 # 3. fáza – prvé výsledky s navrhnutými metódami
 

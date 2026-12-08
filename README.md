@@ -19,6 +19,12 @@ a operátory v2 aj nový generátor tvoria iba dekódovateľné trasy (pozri
 
 ## Prehľad pre hodnotenie (odovzdávky 2 – 4)
 
+**Finálna odovzdávka (4. fáza):** správa `Zadanie2_Finalna_odovzdavka.pdf` (20 strán:
+kapitoly 1 – 10 a príloha s návodom; zdroj `Zadanie2_Finalna_odovzdavka.docx`, zloží ho
+`python scripts/zloz_dokument.py --final` z dokumentu odovzdávky 3 a textov
+`report/final/*.md`, PDF sa uloží z Wordu) a tento repozitár ako zip. Všetky čísla
+v kapitolách 6 a 7 sú z `results/final/`.
+
 **Obsah odovzdávky 3:** report `Zadanie2_Odovzdavka3_Report.pdf` (3 strany: použité
 metódy, tabuľka výsledkov, diskusia; zdroj `report/report3.md`, zloží ho
 `python scripts/zloz_report.py`) a tento repozitár ako zip (kód, dáta, výsledky).
@@ -170,6 +176,7 @@ Obsahuje aj `matplotlib` pre graf `results/baselines_box.png`; bez neho
 | `python scripts/ladenie.py --metoda ils` (alebo `mga`) | ladenie mriežkou na 12 ladiacich inštanciách × 5 seedov, rozpočet 1 000, pokuta miera (μ = 100); poradie podľa mediánu Δ, porovnanie s greedy a náhodným hľadaním (generátor v2). `--mriezka '{...}'`, `--pevne '{...}'`, `--mu`, `--seedy`, `--procesy`, `--iba-suhrn` | `results/ladenie_<m>_behy.csv`, `results/ladenie_<m>.csv`, `results/ladenie_<m>.md`, `config/parametre_final.json` | ils ~20 min, mga ~3 min (`--procesy 6`) |
 | `python scripts/run_final.py --procesy 6` | finálny experiment 4. fázy: hlavné porovnanie, ablácia, citlivosť na rozpočet a α (volá `run_experiments.py`) | `results/final/<časť>/`, `results/final/summary.md`, `results/final/*.png` | ~1 – 1,5 h |
 | `python scripts/skuska_metod.py` | rýchla kontrola metód cez spoločné rozhranie (3 inštancie × 3 seedy) a kontraktu (rozpočet, história, zhoda adaptéra s náhodným hľadaním) | – (iba výpis) | ~5 s |
+| `python scripts/zloz_dokument.py --final` | zloží finálnu správu: z dokumentu odovzdávky 3 vezme kap. 1 – 3 s úpravami (`report/final/kap1_3_upravy.md`), pridá kap. 4 – 10 a prílohu z `report/final/*.md` s grafmi z `results/final/` | `Zadanie2_Finalna_odovzdavka.docx` (PDF z Wordu) | ~1 s |
 | `python scripts/zloz_dokument.py` | vloží kapitolu 6 z `report/kap6.md` do Word dokumentu (pri opakovanom spustení ju nahradí); PDF sa uloží z Wordu | `Zadanie2_Odovzdavka3_Prve_vysledky.docx` | ~1 s |
 
 Užitočné prepínače `run_baselines.py`: `--seedy 2 --rozpocet 200` (rýchla skúška),

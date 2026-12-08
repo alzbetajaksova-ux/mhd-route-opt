@@ -73,6 +73,6 @@ Podiel prípustných behov sa počíta iba na riešiteľných inštanciách.
 
 - **ablácia:** ILS a memetický GA so starými alebo novými operátormi a generátorom
   (nastavenie `operatory` = `v1` / `v2`) a s pokutou podľa počtu alebo miery
-  porušenia, na 35 inštanciách S a D s 10 seedmi,
+  porušenia, na 42 inštanciách S a D s 10 seedmi,
 - **citlivosť na rozpočet:** 250, 1 000 a 4 000 vyhodnotení,
 - **citlivosť na α:** α ∈ {0, 3, 5, 10} min, referencia prepočítaná pre každé α.

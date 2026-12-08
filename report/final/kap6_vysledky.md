@@ -11,7 +11,7 @@ vzorky (3 inštancie, 6 metód, 2 seedy) dal rovnaké výsledky aj rovnakých ka
 ## 6.1 Hlavné porovnanie
 
 Na 60 testovacích inštanciách bežal greedy raz a ostatné metódy 20-krát (seedy 0 – 19),
-vždy s 1 000 vyhodnoteniami. Tab. X uvádza kvalitu podľa skupín: prípustné behy,
+vždy s 1 000 vyhodnoteniami. Tabuľka uvádza kvalitu podľa skupín: prípustné behy,
 medián Δ, úspešnosť (podiel behov, ktoré našli optimum) a σ f cez seedy.
 
 Tab. X: Hlavné porovnanie (results/final/summary.md, časť 1)
@@ -97,9 +97,6 @@ ILS a mGA sme spustili so štyrmi kombináciami na 42 inštanciách S a D s 10 s
 
 - operátory a generátor 3. fázy (v1) alebo nové (v2, kap. 4.3),
 - pokuta podľa počtu porušení (pocet) alebo podľa ich miery (miera).
-
-Plán uvádzal 35 inštancií. Skupiny S a D však majú spolu 42 inštancií, preto bežali
-všetky.
 
 Tab. X: Ablácia – prípustné behy a úspešnosť na D, medián Δ cez S a D
 (results/final/summary.md, časť 2)

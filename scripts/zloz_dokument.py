@@ -55,10 +55,13 @@ PRACA_3 = {
 
 
 # ------------------------------------------------------------ text a runy
-def _run(text: str, b: bool = False, kod: bool = False, sz: int | None = None) -> str:
+def _run(text: str, b: bool = False, kod: bool = False, sz: int | None = None,
+         i: bool = False) -> str:
     rpr = ""
     if b:
         rpr += "<w:b/><w:bCs/>"
+    if i:
+        rpr += "<w:i/><w:iCs/>"
     if kod:
         rpr += '<w:rFonts w:ascii="Consolas" w:hAnsi="Consolas" w:cs="Consolas"/>'
         sz = (sz - 2 if sz else 20)
@@ -68,19 +71,35 @@ def _run(text: str, b: bool = False, kod: bool = False, sz: int | None = None) -
     return f'<w:r>{rpr}<w:t xml:space="preserve">{escape(text)}</w:t></w:r>'
 
 
-def _runy(text: str, sz: int | None = None, b: bool = False) -> str:
-    """Inline formát: **tučné** a `kód`."""
+def _runy(text: str, sz: int | None = None, b: bool = False, i: bool = False) -> str:
+    """Inline formát: **tučné**, *kurzíva* a `kód`."""
     out = []
-    for cast in re.split(r"(\*\*.+?\*\*|`[^`]+`)", text):
+    for cast in re.split(r"(\*\*.+?\*\*|`[^`]+`|(?<![\w*])\*[^*\s][^*]*?\*(?![\w*]))", text):
         if not cast:
             continue
         if cast.startswith("**"):
-            out.append(_runy(cast[2:-2], sz, b=True))
+            out.append(_runy(cast[2:-2], sz, b=True, i=i))
         elif cast.startswith("`"):
-            out.append(_run(cast[1:-1], b=b, kod=True, sz=sz))
+            out.append(_run(cast[1:-1], b=b, kod=True, sz=sz, i=i))
+        elif cast.startswith("*") and cast.endswith("*") and len(cast) > 2:
+            out.append(_runy(cast[1:-1], sz, b=b, i=True))
         else:
-            out.append(_run(cast, b=b, sz=sz))
+            out.append(_run(cast, b=b, sz=sz, i=i))
     return "".join(out)
+
+
+def kod_riadok(text: str) -> str:
+    """Riadok bloku kódu (Consolas, odsadený)."""
+    return ('<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/>'
+            f'<w:ind w:left="567"/></w:pPr>{_run(text, kod=True)}</w:p>')
+
+
+def h1_bez_cisla(text: str) -> str:
+    """Nadpis 1. úrovne bez čísla (príloha)."""
+    return ('<w:p><w:pPr><w:pStyle w:val="1Nadpis"/><w:pageBreakBefore w:val="0"/>'
+            '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="0"/></w:numPr>'
+            '<w:spacing w:before="200" w:after="80" w:line="240" w:lineRule="auto"/></w:pPr>'
+            f'{_run(text, sz=26)}</w:p>')
 
 
 # ------------------------------------------------------------ bloky
@@ -207,9 +226,18 @@ def obrazok(rid: str, cislo: int, nazov: str, data: bytes) -> str:
 
 
 # ------------------------------------------------------------ markdown → XML
-def kapitola_xml(md: str, zaklad: Path) -> tuple[str, list[tuple[str, str, bytes]]]:
-    """(XML kapitoly, [(rId, cieľ v media/, dáta PNG)])."""
+def kapitola_xml(md: str, zaklad: Path, prefix: str = "Kap6",
+                 id_obrazka: int = ID_OBRAZKA) -> tuple[str, list[tuple[str, str, bytes]]]:
+    """(XML kapitoly, [(rId, cieľ v media/, dáta PNG)]).
+
+    prefix: jedinečná časť rId a názvu obrázkov (pri viacerých kapitolách),
+    id_obrazka: základ wp:docPr id obrázkov kapitoly.
+    Nadpisy môžu mať číslo („# 6 Výsledky“, „## 6.1 …“) – odstráni sa, čísluje Word.
+    Nadpis začínajúci „Príloha“ je bez čísla. Popisok „Tab. X: …“ = „Tab: …“.
+    """
     md = re.sub(r"<!--.*?-->", "", md, flags=re.S)
+    md = re.sub(r"^(#{1,2} )\d+(?:\.\d+)*\.?\s+", r"\1", md, flags=re.M)
+    md = re.sub(r"^Tab\. X: ", "Tab: ", md, flags=re.M)
     riadky = md.splitlines()
     xml: list[str] = []
     obrazky: list[tuple[str, str, bytes]] = []
@@ -219,7 +247,7 @@ def kapitola_xml(md: str, zaklad: Path) -> tuple[str, list[tuple[str, str, bytes
         """Text položky / odseku vrátane pokračovacích riadkov."""
         casti = [prvy.strip()]
         while i + 1 < len(riadky) and riadky[i + 1].strip() and not re.match(
-                r"\s*(- |\d+\. |#|\||Tab: |!\[)", riadky[i + 1]):
+                r"\s*(- |\d+\. |#|\||Tab: |!\[|```)", riadky[i + 1]):
             i += 1
             casti.append(riadky[i].strip())
         return " ".join(casti), i
@@ -229,12 +257,18 @@ def kapitola_xml(md: str, zaklad: Path) -> tuple[str, list[tuple[str, str, bytes
         s = r.strip()
         if not s:
             pass
+        elif s.startswith("```"):
+            i += 1
+            while i < len(riadky) and not riadky[i].strip().startswith("```"):
+                xml.append(kod_riadok(riadky[i].strip()))
+                i += 1
         elif s.startswith("## "):
             xml.append(h2(s[3:]))
         elif s.startswith("# "):
-            xml.append(h1(s[2:]))
+            xml.append(h1_bez_cisla(s[2:]) if s[2:].startswith("Príloha") else h1(s[2:]))
         elif s.startswith("Tab: "):
-            xml.append(popisok("Tab", s[5:], pred_tabulkou=True))
+            text, i = zber(i, s[5:])  # popisok môže pokračovať na ďalšom riadku
+            xml.append(popisok("Tab", text, pred_tabulkou=True))
         elif s.startswith("|"):
             tab = []
             while i < len(riadky) and riadky[i].strip().startswith("|"):
@@ -248,9 +282,9 @@ def kapitola_xml(md: str, zaklad: Path) -> tuple[str, list[tuple[str, str, bytes
             subor = (zaklad / m.group(2)).resolve()
             data = subor.read_bytes()
             n = len(obrazky) + 1
-            rid, ciel = f"rIdKap6Obr{n}", f"media/kap6_obr{n}.png"
+            rid, ciel = f"rId{prefix}Obr{n}", f"media/{prefix.lower()}_obr{n}.png"
             obrazky.append((rid, ciel, data))
-            xml.append(obrazok(rid, ID_OBRAZKA + n, subor.name, data))
+            xml.append(obrazok(rid, id_obrazka + n, subor.name, data))
             xml.append(popisok("Obr", m.group(1), pred_tabulkou=False))
         elif s.startswith("- "):
             text, i = zber(i, s[2:])
@@ -348,13 +382,215 @@ def pridaj_obrazky(subory: dict[str, bytes], obrazky) -> None:
     subory[rels_cesta] = rels.encode("utf-8")
 
 
+# ------------------------------------------------------------ finálna správa (4. fáza, osoba C)
+FINAL_VSTUP = KOREN / "Zadanie2_Odovzdavka3_Prve_vysledky.docx"
+FINAL_VYSTUP = KOREN / "Zadanie2_Finalna_odovzdavka.docx"
+FINAL_TEXTY = KOREN / "report" / "final"
+# (nadpis novej kapitoly alebo None = nadpis zo súboru, súbory v report/final/)
+FINAL_KAPITOLY = [
+    ("Vlastné prístupy: ILS a memetický GA", ["kap4_1_ils.md", "kap4_2_mga.md", "kap4_3_operatory.md"]),
+    (None, ["kap5_experiment.md"]),
+    (None, ["kap6_vysledky.md"]),
+    (None, ["kap7_diskusia.md"]),
+    (None, ["kap8_obmedzenia.md"]),
+    (None, ["kap9_spatna_vazba.md"]),
+]
+
+
+def _odseky(doc: str) -> list[tuple[int, int, str, str]]:
+    """[(začiatok, koniec, text, xml)] všetkých odsekov tela dokumentu."""
+    return [(m.start(), m.end(), _text(m.group(0)), m.group(0)) for m in _PARA.finditer(doc)]
+
+
+def _odsek_s(doc: str, hladany: str, presne: bool = False) -> tuple[int, int, str]:
+    """(začiatok, koniec, xml) jediného odseku, ktorý obsahuje (alebo presne je) text."""
+    najdene = [(z, k, x) for z, k, t, x in _odseky(doc) if (t.strip() == hladany if presne else hladany in t)]
+    if len(najdene) != 1:
+        raise SystemExit(f"text „{hladany[:60]}…“ sa v dokumente nachádza {len(najdene)}-krát (čakal som 1)")
+    return najdene[0]
+
+
+def nahrad_text(doc: str, stary: str, novy: str) -> str:
+    """Nahradí text v odseku aj cez hranice runov; formát ostatných runov ostane."""
+    z, k, p = _odsek_s(doc, stary)
+    uzly = list(re.finditer(r"(<w:t(?: [^>]*)?>)([^<]*)(</w:t>)", p))
+    # texty v XML sú escapované; porovnávame s escapovaným hľadaným textom
+    texty = [u.group(2) for u in uzly]
+    stary_x, novy_x = escape(stary), escape(novy)
+    zac = "".join(texty).find(stary_x)
+    if zac < 0:
+        raise SystemExit(f"text „{stary[:60]}…“ nie je v jednom kuse (escapovanie?)")
+    kon = zac + len(stary_x)
+    nove, poz, vlozene = [], 0, False
+    for t in texty:
+        a, b = poz, poz + len(t)
+        if b <= zac or a >= kon:  # uzol mimo nahrádzaného úseku
+            nove.append(t)
+        else:                     # uzol zasahuje do úseku: ponechaj časť pred a za ním
+            novy_kus = t[:max(0, zac - a)]
+            if not vlozene:
+                novy_kus += novy_x
+                vlozene = True
+            novy_kus += t[kon - a:] if b > kon else ""
+            nove.append(novy_kus)
+        poz = b
+    vysledok, posledny = [], 0
+    for u, t in zip(uzly, nove):
+        tag = u.group(1) if "xml:space" in u.group(1) else u.group(1).replace("<w:t", '<w:t xml:space="preserve"', 1)
+        vysledok.append(p[posledny:u.start()] + tag + t + u.group(3))
+        posledny = u.end()
+    vysledok.append(p[posledny:])
+    return doc[:z] + "".join(vysledok) + doc[k:]
+
+
+def vloz_za_odsek(doc: str, hladany: str, xml: str) -> str:
+    _, k, _ = _odsek_s(doc, hladany)
+    return doc[:k] + xml + doc[k:]
+
+
+def odstran_usek(doc: str, od_nadpisu: str, po_nadpis: str) -> str:
+    """Odstráni všetko od odseku s textom od_nadpisu po odsek s textom po_nadpis (bez neho)."""
+    z, _, _ = _odsek_s(doc, od_nadpisu, presne=True)
+    k, _, _ = _odsek_s(doc, po_nadpis, presne=True)
+    if k <= z:
+        raise SystemExit(f"„{po_nadpis}“ nie je za „{od_nadpisu}“")
+    return doc[:z] + doc[k:]
+
+
+def zniz_na_h2(doc: str, nadpis: str) -> str:
+    z, k, p = _odsek_s(doc, nadpis, presne=True)
+    novy = p.replace('<w:pStyle w:val="1Nadpis"/><w:pageBreakBefore w:val="0"/>', '<w:pStyle w:val="2Nadpis"/>')
+    novy = re.sub(r'<w:sz w:val="26"/><w:szCs w:val="26"/>', '<w:sz w:val="22"/><w:szCs w:val="22"/>', novy)
+    return doc[:z] + novy + doc[k:]
+
+
+def _bloky_upravy_a(md: str) -> dict[str, str]:
+    """Sekcie report/final/kap1_3_upravy.md: {nadpis sekcie: text bez pokynov v kurzíve}."""
+    md = re.sub(r"<!--.*?-->", "", md, flags=re.S)
+    bloky: dict[str, str] = {}
+    for kus in re.split(r"^## ", md, flags=re.M)[1:]:
+        nadpis, _, telo = kus.partition("\n")
+        riadky = [r for r in telo.splitlines() if not re.fullmatch(r"\s*\*\(?[^*]+\)?\*\s*", r)]
+        bloky[nadpis.strip()] = "\n".join(riadky).strip()
+    return bloky
+
+
+def uprav_kapitoly_1_3(doc: str) -> tuple[str, list]:
+    """Úpravy kap. 1 – 3 podľa report/final/kap1_3_upravy.md (osoba A)."""
+    bloky = _bloky_upravy_a((FINAL_TEXTY / "kap1_3_upravy.md").read_text(encoding="utf-8"))
+    obrazky: list = []
+
+    # 1.1 Vstupy – verzia cestovného poriadku
+    vstupy = next(v for k, v in bloky.items() if k.startswith("Kap. 1.1"))
+    novy = " ".join(vstupy.split())
+    novy = novy[novy.index("v jednej zafixovanej"):]
+    doc = nahrad_text(doc, "ako jedna stiahnutá, zafixovaná verzia (platnosť 2. 11. – 31. 12. 2026), "
+                           "čo zaručuje reprodukovateľnosť experimentov. Obsahuje 90 liniek, 1 375 "
+                           "zastávok a 36 354 spojov; spoj má priemerne 19,8 zastávky.", novy)
+    # 1.3 Cieľ – pokuta podľa miery porušenia za odsek pod rovnicou (3)
+    pokuta = next(v for k, v in bloky.items() if k.startswith("Kap. 1.3"))
+    xml, _ = kapitola_xml(pokuta, FINAL_TEXTY, prefix="Pokuta")
+    rovnica = odsek("g(x) = f(x) + λ · V(x) + μ · M(x),")
+    if rovnica not in xml:
+        raise SystemExit("v úprave kap. 1.3 chýba rovnica g(x) = f(x) + λ · V(x) + μ · M(x)")
+    xml = xml.replace(rovnica, rovnica.replace('<w:jc w:val="both"/>', '<w:jc w:val="center"/>'))
+    doc = vloz_za_odsek(doc, "kde V(x) je počet porušených preferenčných obmedzení", xml)
+    # 3 (pôvodne 5.1) – zátvorka o staršej verzii GTFS
+    doc = nahrad_text(doc, "; analýza v kap. 1.1 počítala so staršou verziou s 36 354 spojmi", "")
+    # 3 (pôvodne 5.2) Inštancie
+    inst = next(v for k, v in bloky.items() if "Inštancie" in k)
+    doc = nahrad_text(doc, "; prijme sa iba vtedy, ak má zastávku do 800 m, takže O1 je vždy splniteľné.",
+                      "; prijme sa iba vtedy, ak má zastávku do 800 m.")
+    inst = inst.replace("Bod sa prijme iba vtedy, ak má zastávku do 800 m. To však nestačí",
+                        "Zastávka do 800 m však nestačí")
+    xml, _ = kapitola_xml(inst, FINAL_TEXTY, prefix="Inst")
+    doc = vloz_za_odsek(doc, "Sadu 60 inštancií generuje", xml)
+    return doc, obrazky
+
+
+def zloz_final(vstup: Path, vystup: Path) -> None:
+    """Finálna správa: dokument odovzdávky 3 → štruktúra 1 – 10 + príloha (plán 4. fázy)."""
+    with zipfile.ZipFile(vstup) as z:
+        poradie = z.namelist()
+        subory = {n: z.read(n) for n in poradie}
+    for n in [n for n in subory if re.fullmatch(r"word/media/(kap6|fin\w+)_obr\d+\.png", n)]:
+        del subory[n]
+        poradie.remove(n)
+    doc = subory["word/document.xml"].decode("utf-8")
+
+    # titul
+    doc = nahrad_text(doc, "Zadanie 2 – odovzdávka 3", "Zadanie 2 – finálna odovzdávka")
+    doc = nahrad_text(doc, "Analýza problému optimalizácie cesty mestskou hromadnou dopravou",
+                      "Optimalizácia cesty mestskou hromadnou dopravou: model, metódy a experimenty")
+    # spätná väzba je po novom v kap. 9
+    doc = odstran_usek(doc, "Reakcia na spätnú väzbu", "Popis úlohy")
+    doc, _ = uprav_kapitoly_1_3(doc)
+    # kap. 2: taxonómia, alternatívne formulácie a reprezentácia pod jedným nadpisom
+    z, _, _ = _odsek_s(doc, "Zaradenie podľa taxonómie", presne=True)
+    doc = doc[:z] + h1("Zaradenie, formulácie a reprezentácia") + doc[z:]
+    for nadpis in ("Zaradenie podľa taxonómie", "Alternatívne formulácie",
+                   "Štruktúra kandidátov a programová reprezentácia"):
+        doc = zniz_na_h2(doc, nadpis)
+    # kap. 3: model a baseline; návrh metód z 2. fázy a prvé výsledky 3. fázy nahrádzajú kap. 4 – 7
+    doc = nahrad_text(doc, "Formuláciu z kapitol 1 – 4", "Formuláciu z kapitol 1 a 2")
+    doc = odstran_usek(doc, "Navrhované metódy", "Rozdelenie práce")
+
+    # nové kapitoly 4 – 9 pred „Rozdelenie práce“
+    obrazky: list = []
+    kap_xml = []
+    for n, (nadpis, subory_md) in enumerate(FINAL_KAPITOLY, start=4):
+        md = "\n\n".join((FINAL_TEXTY / s).read_text(encoding="utf-8") for s in subory_md)
+        if nadpis:  # kapitola zložená z podkapitol: ich nadpisy „# 4.3 …“ sú 2. úrovne
+            md = f"# {nadpis}\n\n" + re.sub(r"^# ", "## ", md, flags=re.M)
+        xml, obr = kapitola_xml(md, FINAL_TEXTY, prefix=f"Fin{n}", id_obrazka=1000 + 20 * n)
+        kap_xml.append(xml)
+        obrazky += obr
+    z, _, _ = _odsek_s(doc, "Rozdelenie práce", presne=True)
+    doc = doc[:z] + "".join(kap_xml) + doc[z:]
+    # kap. 10 rozdelenie práce za fázy 1 – 4 (nahradí pôvodnú tabuľku)
+    xml, _ = kapitola_xml((FINAL_TEXTY / "kap10_rozdelenie.md").read_text(encoding="utf-8"), FINAL_TEXTY,
+                          prefix="Fin10")
+    z, _, _ = _odsek_s(doc, "Rozdelenie práce", presne=True)
+    k, _, _ = _odsek_s(doc, "Literatúra", presne=True)
+    doc = doc[:z] + xml + doc[k:]
+    # príloha na koniec (za literatúru)
+    xml, _ = kapitola_xml((FINAL_TEXTY / "priloha_navod.md").read_text(encoding="utf-8"), FINAL_TEXTY,
+                          prefix="Fin11")
+    s = doc.rfind("<w:sectPr")
+    doc = doc[:s] + xml + doc[s:]
+
+    doc = precisluj(doc)
+    subory["word/document.xml"] = doc.encode("utf-8")
+    rels_cesta = "word/_rels/document.xml.rels"
+    subory[rels_cesta] = re.sub(r'<Relationship Id="rId(Kap6|Fin\d+)Obr\d+"[^>]*/>', "",
+                                subory[rels_cesta].decode("utf-8")).encode("utf-8")
+    pridaj_obrazky(subory, obrazky)
+
+    docasny = vystup.with_suffix(".tmp.docx")
+    with zipfile.ZipFile(docasny, "w", zipfile.ZIP_DEFLATED) as z:
+        for n in poradie + [n for n in subory if n not in poradie]:
+            z.writestr(n, subory[n])
+    docasny.replace(vystup)
+    h1s = [t for _, _, t in _h1_pozicie(doc)]
+    print(f"Uložené: {vystup}")
+    print(f"  kapitoly: {' | '.join(h1s)}")
+    print(f"  tabuliek {len(re.findall(r'SEQ Tab[.]', doc))}, obrázkov {len(re.findall(r'SEQ Obr[.]', doc))}")
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--vstup", default=str(VYSTUP), help="pôvodný dokument (.docx)")
-    ap.add_argument("--vystup", default=str(VYSTUP))
+    ap.add_argument("--vstup", default=None, help="pôvodný dokument (.docx)")
+    ap.add_argument("--vystup", default=None)
     ap.add_argument("--kapitola", default=str(KAPITOLA))
+    ap.add_argument("--final", action="store_true",
+                    help="zloží finálnu správu 4. fázy z dokumentu odovzdávky 3 a report/final/*.md")
     a = ap.parse_args()
+    if a.final:
+        zloz_final(Path(a.vstup or FINAL_VSTUP), Path(a.vystup or FINAL_VYSTUP))
+        return
+    a.vstup = a.vstup or str(VYSTUP)
+    a.vystup = a.vystup or str(VYSTUP)
 
     kap = Path(a.kapitola)
     md = kap.read_text(encoding="utf-8")
