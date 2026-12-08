@@ -12,6 +12,10 @@ Fáza 2 obsahuje model problému (načítanie GTFS, dekóder, f a g), 60 inštan
 a dve porovnávacie metódy (náhodné hľadanie a greedy). Fáza 3 pridáva dve navrhnuté
 metódy (iteratívne vylepšovanie s reštartmi IV-R a genetický algoritmus GA), presné
 optimum každej inštancie (RAPTOR) a experiment so všetkými štyrmi metódami.
+Fáza 4 (finálne riešenie) opravuje, čo vyčítal cvičiaci k 3. fáze: všetky testovacie
+inštancie sú riešiteľné, pokuta podľa miery porušenia vedie hľadanie k prípustnosti
+a operátory v2 aj nový generátor tvoria iba dekódovateľné trasy (pozri
+[Postup od čistého klonu](#postup-od-čistého-klonu) a `STAV.md`).
 
 ## Prehľad pre hodnotenie (odovzdávky 2 a 3)
 
@@ -43,11 +47,15 @@ Odovzdávací zip: `git archive --format=zip -o ../mhd-route-opt.zip HEAD`.
 | test spolu s baseline: kvalita a výpočtové náklady | `scripts/run_experiments.py`, `results/experimenty_summary.md`, grafy v `results/` | kap. 6.2 – 6.4 | `python scripts/run_experiments.py --procesy 4` |
 | viac behov – stabilita | `results/experimenty.csv` (20 seedov na metódu a inštanciu) | kap. 6.5 | σ f a IQR Δ v `results/experimenty_summary.md` |
 | vhodnosť, problémy, vylepšenia, plán, rozhodnutie | – | kap. 6.6 – 6.8 | každé tvrdenie má číslo z `results/` |
+| **4. odovzdávka:** inštancie (iba riešiteľné) a postup ich získania | `scripts/make_instances.py`, `data/instances.json`, `data/instances_ladenie.json`, `data/instances_nepripustne.json` | kap. 3 | `python scripts/make_instances.py`, `tests/test_instancie_v4.py` |
+| pokuta podľa miery porušenia | `src/mhd/evaluate.py`, `Parametre(penalizacia="miera", mu=100)` | kap. 1 | `tests/test_pokuta.py` |
+| operátory a generátor iba s dekódovateľnými úsekmi | `src/mhd/neighborhood.py` (`OPERATORY_V2`), `random_search.py` (`nahodny_kandidat_v2`) | kap. 4.3 | `python scripts/statistika_operatorov.py` → `results/final/operatory.md` |
+| presná referencia pre nové inštancie a každé α | `results/final/referencia*.csv` | kap. 4.3 | `python scripts/run_referencia.py --alfa 0 --vystup results/final --subor referencia_alfa0.csv` |
 
 **Rýchla kontrola (asi 5 minút):** po inštalácii (nižšie) spustite
 
 ```bash
-pytest                              # 260 passed
+pytest                              # 397 passed
 python scripts/check_model.py       # 90 liniek, 1 375 zastávok, 35 932 spojov; jedna ohodnotená trasa
 python scripts/demo_examples.py     # 5 trás vrátane neprípustnej (O1) a nedekódovateľnej (O2)
 python scripts/run_baselines.py --seedy 2 --rozpocet 200 --vystup results/skuska   # rýchla skúška baseline
@@ -61,6 +69,27 @@ namerané časy behu: `python scripts/run_baselines.py` (kap. 5.5, asi 2 min),
 `python scripts/run_experiments.py --procesy 4` (kap. 6, asi 6 – 8 min). Zhodu sme
 overili opakovaným behom: `referencia.csv`, `experimenty.csv` aj `konvergencia.csv`
 vyšli rovnako.
+
+## Postup od čistého klonu
+
+Všetky príkazy sa spúšťajú z koreňa repozitára. Výsledky sú pri rovnakom seede vždy
+rovnaké, líšia sa iba namerané časy.
+
+1. **Inštalácia** (Python 3.11 alebo novší, podrobnosti nižšie):
+   `python -m venv .venv`, aktivácia, `pip install -r requirements.txt`.
+2. **Dáta:** cestovný poriadok je v repozitári v `data/gtfs/` (zafixovaná verzia, pozri
+   [Dáta](#dáta)), netreba ho sťahovať. Na kontrolu: `python scripts/check_model.py`
+   vypíše 90 liniek, 1 375 zastávok a 35 932 spojov.
+3. **Inštancie:** `python scripts/make_instances.py` (~30 s) vytvorí znova
+   `data/instances.json` (60 testovacích), `data/instances_ladenie.json` (12 ladiacich) a
+   `data/instances_nepripustne.json` (D04-so2200 bez riešenia). Súbory sú v repozitári,
+   príkaz ich vytvorí rovnaké.
+4. **Presné optimá:** `python scripts/run_referencia.py --vystup results/final` (~30 s);
+   pre ladiace inštancie a pre α pozri príklady v hlavičke `scripts/run_referencia.py`.
+5. **Testy:** `pytest` (~30 s, 397 testov; testy na reálnych dátach sa bez `data/gtfs/`
+   preskočia).
+6. **Operátory pred / po:** `python scripts/statistika_operatorov.py` (~30 s) →
+   `results/final/operatory.md`.
 
 ## Inštalácia
 
@@ -84,8 +113,20 @@ Obsahuje aj `matplotlib` pre graf `results/baselines_box.png`; bez neho
 
 - `data/gtfs/` – zafixovaný GTFS Dopravného podniku Bratislava (feed 6. 11. 2026,
   platnosť 16. 11. 2026 – 31. 12. 2027; 90 liniek, 1 375 zastávok, 35 932 spojov).
+  Zdroj: otvorené dáta mesta Bratislava,
+  <https://data.bratislava.sk/datasets/aba12fd2cbac4843bc7406151bc66106/about>
+  (licencia CC BY 4.0). Novšia verzia feedu by dala iné čísla, preto je použitá verzia
+  uložená v repozitári. Ak ju chcete stiahnuť znova, rozbaľte ZIP s GTFS do `data/gtfs/`
+  a zmažte `data/cache/`.
 - `data/cache/` – indexy GTFS (pickle) vytvorené pri prvom načítaní; nie sú v gite.
-- `data/instances.json` – 60 inštancií (generuje `scripts/make_instances.py`).
+- `data/instances.json` – 60 testovacích inštancií, všetky s prípustnou trasou
+  (generuje `scripts/make_instances.py`). Oproti 3. fáze je D04-so2200 nahradená
+  D07-so2200, ostatných 59 inštancií je rovnakých. Výsledky 3. fázy v `results/` vznikli
+  s pôvodnou sadou (je v histórii gitu).
+- `data/instances_ladenie.json` – 12 ladiacich inštancií (4 K, 4 S, 4 D, seed 4242), na
+  ladenie parametrov metód; s testovacími nemajú spoločný štart ani cieľ.
+- `data/instances_nepripustne.json` – D04-so2200, ktorá prípustnú trasu nemá; testy
+  overujú, že ju metódy ohlásia ako neprípustnú a nespadnú.
 
 ## Príkazy (v tomto poradí, z koreňa repozitára)
 
@@ -93,8 +134,9 @@ Obsahuje aj `matplotlib` pre graf `results/baselines_box.png`; bez neho
 |---|---|---|---|
 | `pytest` | unit testy na malej testovacej sieti `tests/data/toy_gtfs/` | – | ~1 s |
 | `python scripts/check_model.py` | načíta GTFS, ohodnotí jednu ručnú trasu, zmeria vyhodnotenie | `data/cache/*.pkl` | ~5 s prvýkrát |
-| `python scripts/make_instances.py` | 60 inštancií (seed 42) | `data/instances.json` | ~5 s |
-| `python scripts/run_referencia.py` | presné optimum (RAPTOR) pre všetky inštancie; overí, že dekóder ohodnotí optimálnu trasu presne na f_opt | `results/referencia.csv`, `results/referencia_summary.md` | ~30 s |
+| `python scripts/make_instances.py` | 60 testovacích (seed 42), 12 ladiacich (seed 4242) a neriešiteľná inštancia; prijme iba inštanciu, ktorej RAPTOR nájde prípustnú trasu | `data/instances.json`, `data/instances_ladenie.json`, `data/instances_nepripustne.json` | ~30 s |
+| `python scripts/run_referencia.py` | presné optimum (RAPTOR) pre všetky inštancie; overí, že dekóder ohodnotí optimálnu trasu presne na f_opt. `--instancie`, `--alfa`, `--subor`, `--vystup` | `results/referencia.csv`, `results/referencia_summary.md` (4. fáza: `results/final/referencia*.csv`) | ~30 s |
+| `python scripts/statistika_operatorov.py` | operátory v1 vs. v2 a generátor v1 vs. v2 na rovnakej vzorke (podiel None, nedekódovateľných, O1, prípustných) | `results/final/operatory.md`, `results/final/operatory.csv` | ~30 s |
 | `python scripts/run_baselines.py` | greedy + náhodné hľadanie (seedy 0–9, rozpočet 1 000) na všetkých inštanciách | `results/baselines.csv`, `results/baselines_summary.md`, `results/baselines_box.png` | ~2–3 min |
 | `python scripts/demo_examples.py` | 5 overených trás na reálnych dátach (ut 24. 11. 2026, 7:30) | `results/demo_examples.md` | ~1 s |
 | `python scripts/bench_eval.py` | meranie: načítanie GTFS, čas `ohodnot` na 10 000 náhodných kandidátoch, podiel prípustných, operátory okolia | `results/bench.md` | ~15 s |
@@ -163,6 +205,25 @@ vzorka = susedia(k, p, cp, par, rng, limit=10)  # najviac 10 rôznych susedov
 Operátory `zmen_nastup`, `zmen_vystup`, `posun_prestupu`, `vymen_linku`,
 `pridaj_prestup`, `odober_prestup` majú tvar `op(k, p, cp, par, rng) -> Kandidat | None`.
 Vrátený sused vždy spĺňa O2 a má najviac 4 úseky; pôvodný kandidát sa nemení.
+
+**4. fáza – operátory v2, generátor v2 a pokuta podľa miery porušenia:**
+
+```python
+from mhd.neighborhood import OPERATORY_V2, susedia
+from mhd.baselines.random_search import nahodny_kandidat_v2, PamatV2
+from mhd.params import Parametre
+
+par = Parametre(penalizacia="miera", mu=100.0)   # g = f + λ·V + μ·M; predvolene "pocet"
+vzorka = susedia(k, p, cp, par, rng, limit=15, operatory=OPERATORY_V2)
+k0 = nahodny_kandidat_v2(cp, p, par, rng, PamatV2(cp, p))
+```
+
+`OPERATORY_V2` obsahuje upravené pôvodné operátory a nové `oprav_o1`,
+`pridaj_prvy_usek` a `nahrad_dva_prestupy`. Každý vráti iba dekódovateľného suseda
+s nástupom do d_max od štartu a prestupmi do d_prestup (spoj overí rovnako ako dekóder,
+bez `ohodnot`). `nahodny_sused` im ponúka iba operátory použiteľné na daného kandidáta.
+Náhodné hľadanie: `METODY["nahodne"](…, generator="v2")`. Odporúčame volať operátory
+s `CestovnyPoriadokPamat(cp)` (z `mhd.metody.zaklad`) – sú tak rýchlejšie.
 
 ### Stĺpce `results/baselines.csv`
 

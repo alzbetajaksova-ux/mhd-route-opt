@@ -2,6 +2,54 @@
 
 Aktualizuje každý člen pri svojom pull requeste.
 
+# 4. fáza – finálne riešenie a obhajoba
+
+Plán: `docs/interne/MPO Zadanie 2 – návrh 4. fázy (finálna odovzdávka a obhajoba).pdf`.
+Poradie: A → B → C, každý stavia na `main`.
+
+## Osoba A – základ: inštancie, pokuta, operátory, generátor ✅ hotové
+
+| úloha | stav | súbory |
+|---|---|---|
+| pokuta podľa miery porušenia | ✅ | `src/mhd/params.py`, `evaluate.py`, `model.py` (`Hodnotenie.miera_porusenia`); `tests/test_pokuta.py` |
+| operátory v2 (iba dekódovateľní susedia) + `oprav_o1`, `pridaj_prvy_usek`, `nahrad_dva_prestupy` | ✅ | `src/mhd/neighborhood.py` (`OPERATORY_V2`); `tests/test_operatory_v2.py` |
+| generátor v2 (iba dekódovateľné úseky, smeruje k cieľu) | ✅ | `src/mhd/baselines/random_search.py` (`nahodny_kandidat_v2`, `PamatV2`); `tests/test_generator_v2.py` |
+| riešiteľné testovacie inštancie, 12 ladiacich, D04-so2200 do testov | ✅ | `scripts/make_instances.py`, `data/instances*.json`; `tests/test_instancie_v4.py` |
+| referencia pre nové inštancie a α ∈ {0, 3, 5, 10} | ✅ | `scripts/run_referencia.py` (`--alfa`, `--subor`), `results/final/referencia*.csv` |
+| štatistika operátorov pred / po | ✅ | `scripts/statistika_operatorov.py` → `results/final/operatory.md` |
+| README (postup od čistého klonu), texty správy a snímky A | ✅ | `README.md`, `report/final/` |
+
+**Pre B – ako to zapnúť:**
+
+- **Inštancie:** testovacie `data/instances.json` (60, všetky riešiteľné; D04-so2200 →
+  D07-so2200), ladiace `data/instances_ladenie.json` (12: `K01L-ut0730` … `D04L-so2200`;
+  `skupina()` a `kod_casu()` fungujú aj pre ne), neriešiteľná `data/instances_nepripustne.json`.
+- **Referencia:** `results/final/referencia.csv` (test), `referencia_ladenie.csv`,
+  `referencia_alfa{0,3,5,10}.csv` – stĺpce ako v 3. fáze (`instancia`, `f_opt`, …).
+  Pozor: `run_experiments.py` má predvolene `results/referencia.csv` z 3. fázy (bez D07) –
+  pre 4. fázu treba `--referencia results/final/referencia.csv`.
+- **Pokuta:** `Parametre(penalizacia="miera", mu=100.0)`; predvolene `"pocet"` (ako
+  v 3. fáze, aby IV-R a GA verzie 3 dávali rovnaké výsledky). μ = 100 min znamená, že
+  prekročenie limitu o 100 % (napr. chôdza 1 600 m pri d_max 800 m) stojí 100 min navyše.
+  Prípustný kandidát má M = 0, takže f a poradie prípustných sa nemenia. μ sa dá ladiť.
+- **Operátory:** `susedia(k, p, cp, par, rng, limit, operatory=OPERATORY_V2)` alebo
+  `nahodny_sused(..., operatory=OPERATORY_V2)`; bez parametra v1. Volať s
+  `CestovnyPoriadokPamat(cp)`. Náhodný sused v2 trvá ~0,7 ms (v1 ~0,06 ms), lebo overuje
+  spoje v cestovnom poriadku. Rozpočet vyhodnotení to nemíňa (ako greedy) – v správe
+  uvádzať aj čas behu.
+- **Generátor:** `nahodny_kandidat_v2(cp, p, par, rng, PamatV2(cp, p))`; náhodné hľadanie
+  `METODY["nahodne"](…, generator="v2")` (predvolene `"v1"`).
+- **Pomocné funkcie:** `dekodovatelny(k, p, cp, par)`, `casy_usekov(...)`, `splna_v2(...)`
+  v `neighborhood.py` – kontrola bez vyhodnotenia.
+- `tests/test_instancie_v4.py` overí na D04-so2200 každú metódu z `METODY` – keď pridáte
+  `ils` a `mga`, otestujú sa automaticky.
+
+Kľúčové čísla (`results/final/operatory.md`, 1 800 kandidátov): volania operátorov bez
+výsledku 75,4 % → 35,4 %, nedekódovateľní susedia 11,0 % → 0 %, sused bližšie
+k prípustnosti 22,2 % → 37,0 %; generátor: dekódovateľní 33,4 % → 100 %, prípustní
+7,1 % → 44,5 %. O1 medzi susedmi ostáva ~90 % (jeden krok zriedka posunie koniec trasy
+pod 800 m od cieľa) – rieši to pokuta a štart, nie samotný operátor.
+
 # 3. fáza – prvé výsledky s navrhnutými metódami
 
 ## Odovzdávka 3 – kontrolný zoznam (stav k 30. 11. 2026)
