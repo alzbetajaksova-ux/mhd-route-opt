@@ -1,0 +1,354 @@
+{
+  "seed": 4242,
+  "pocet": 12,
+  "instancie": [
+    {
+      "id": "K01L-ut0730",
+      "skupina": "K",
+      "cas": "ut0730",
+      "datum": "2026-11-24",
+      "cas_odchodu": 27000,
+      "cas_odchodu_hhmm": "07:30",
+      "start": [
+        48.224927,
+        16.977726
+      ],
+      "ciel": [
+        48.224525,
+        16.992131
+      ],
+      "vzdusna_vzdialenost_m": 1068.0,
+      "start_najblizsia": {
+        "stop_id": "000000002800002",
+        "nazov": "Bystrická",
+        "pesia_vzdialenost_m": 155.0
+      },
+      "ciel_najblizsia": {
+        "stop_id": "000000047100003",
+        "nazov": "Jána Jonáša, VW1",
+        "pesia_vzdialenost_m": 112.2
+      },
+      "start_zastavok_do_d_max": 12,
+      "ciel_zastavok_do_d_max": 6
+    },
+    {
+      "id": "K02L-ut1300",
+      "skupina": "K",
+      "cas": "ut1300",
+      "datum": "2026-11-24",
+      "cas_odchodu": 46800,
+      "cas_odchodu_hhmm": "13:00",
+      "start": [
+        48.162847,
+        17.042209
+      ],
+      "ciel": [
+        48.16126,
+        17.065933
+      ],
+      "vzdusna_vzdialenost_m": 1768.4,
+      "start_najblizsia": {
+        "stop_id": "000000062700001",
+        "nazov": "Sološnická",
+        "pesia_vzdialenost_m": 107.6
+      },
+      "ciel_najblizsia": {
+        "stop_id": "000000066200001",
+        "nazov": "Rudolfa Mocka",
+        "pesia_vzdialenost_m": 127.8
+      },
+      "start_zastavok_do_d_max": 15,
+      "ciel_zastavok_do_d_max": 13
+    },
+    {
+      "id": "K03L-so2200",
+      "skupina": "K",
+      "cas": "so2200",
+      "datum": "2026-11-28",
+      "cas_odchodu": 79200,
+      "cas_odchodu_hhmm": "22:00",
+      "start": [
+        48.146989,
+        17.158569
+      ],
+      "ciel": [
+        48.16405,
+        17.130578
+      ],
+      "vzdusna_vzdialenost_m": 2812.5,
+      "start_najblizsia": {
+        "stop_id": "000000010400007",
+        "nazov": "Hraničná",
+        "pesia_vzdialenost_m": 155.3
+      },
+      "ciel_najblizsia": {
+        "stop_id": "000000042000001",
+        "nazov": "Tehelná",
+        "pesia_vzdialenost_m": 270.2
+      },
+      "start_zastavok_do_d_max": 17,
+      "ciel_zastavok_do_d_max": 16
+    },
+    {
+      "id": "K04L-ut0730",
+      "skupina": "K",
+      "cas": "ut0730",
+      "datum": "2026-11-24",
+      "cas_odchodu": 27000,
+      "cas_odchodu_hhmm": "07:30",
+      "start": [
+        48.217526,
+        17.164692
+      ],
+      "ciel": [
+        48.202382,
+        17.172653
+      ],
+      "vzdusna_vzdialenost_m": 1784.3,
+      "start_najblizsia": {
+        "stop_id": "000000015600001",
+        "nazov": "Komisárky",
+        "pesia_vzdialenost_m": 237.9
+      },
+      "ciel_najblizsia": {
+        "stop_id": "000000023800001",
+        "nazov": "Na pasekách",
+        "pesia_vzdialenost_m": 624.4
+      },
+      "start_zastavok_do_d_max": 12,
+      "ciel_zastavok_do_d_max": 4
+    },
+    {
+      "id": "S01L-ut1300",
+      "skupina": "S",
+      "cas": "ut1300",
+      "datum": "2026-11-24",
+      "cas_odchodu": 46800,
+      "cas_odchodu_hhmm": "13:00",
+      "start": [
+        48.175863,
+        17.192634
+      ],
+      "ciel": [
+        48.150251,
+        17.126491
+      ],
+      "vzdusna_vzdialenost_m": 5672.5,
+      "start_najblizsia": {
+        "stop_id": "000000073900002",
+        "nazov": "Za Mokráňom",
+        "pesia_vzdialenost_m": 453.6
+      },
+      "ciel_najblizsia": {
+        "stop_id": "000000040200001",
+        "nazov": "Šoltésovej",
+        "pesia_vzdialenost_m": 127.1
+      },
+      "start_zastavok_do_d_max": 6,
+      "ciel_zastavok_do_d_max": 30
+    },
+    {
+      "id": "S02L-so2200",
+      "skupina": "S",
+      "cas": "so2200",
+      "datum": "2026-11-28",
+      "cas_odchodu": 79200,
+      "cas_odchodu_hhmm": "22:00",
+      "start": [
+        48.119362,
+        17.108748
+      ],
+      "ciel": [
+        48.154365,
+        17.151013
+      ],
+      "vzdusna_vzdialenost_m": 4998.5,
+      "start_najblizsia": {
+        "stop_id": "000000076500002",
+        "nazov": "Gessayova",
+        "pesia_vzdialenost_m": 254.4
+      },
+      "ciel_najblizsia": {
+        "stop_id": "000000030800004",
+        "nazov": "Nemocnica Ružinov",
+        "pesia_vzdialenost_m": 334.6
+      },
+      "start_zastavok_do_d_max": 20,
+      "ciel_zastavok_do_d_max": 15
+    },
+    {
+      "id": "S03L-ut0730",
+      "skupina": "S",
+      "cas": "ut0730",
+      "datum": "2026-11-24",
+      "cas_odchodu": 27000,
+      "cas_odchodu_hhmm": "07:30",
+      "start": [
+        48.162096,
+        17.01012
+      ],
+      "ciel": [
+        48.193821,
+        17.036062
+      ],
+      "vzdusna_vzdialenost_m": 4018.0,
+      "start_najblizsia": {
+        "stop_id": "000000026000002",
+        "nazov": "Nový kameňolom",
+        "pesia_vzdialenost_m": 574.7
+      },
+      "ciel_najblizsia": {
+        "stop_id": "000000031000003",
+        "nazov": "Pri kríži",
+        "pesia_vzdialenost_m": 216.3
+      },
+      "start_zastavok_do_d_max": 2,
+      "ciel_zastavok_do_d_max": 17
+    },
+    {
+      "id": "S04L-ut1300",
+      "skupina": "S",
+      "cas": "ut1300",
+      "datum": "2026-11-24",
+      "cas_odchodu": 46800,
+      "cas_odchodu_hhmm": "13:00",
+      "start": [
+        48.138592,
+        17.154019
+      ],
+      "ciel": [
+        48.150649,
+        17.084988
+      ],
+      "vzdusna_vzdialenost_m": 5294.3,
+      "start_najblizsia": {
+        "stop_id": "000000074800001",
+        "nazov": "Alejová",
+        "pesia_vzdialenost_m": 200.1
+      },
+      "ciel_najblizsia": {
+        "stop_id": "000000061800002",
+        "nazov": "Na hrebienku",
+        "pesia_vzdialenost_m": 518.3
+      },
+      "start_zastavok_do_d_max": 5,
+      "ciel_zastavok_do_d_max": 11
+    },
+    {
+      "id": "D01L-so2200",
+      "skupina": "D",
+      "cas": "so2200",
+      "datum": "2026-11-28",
+      "cas_odchodu": 79200,
+      "cas_odchodu_hhmm": "22:00",
+      "start": [
+        48.139026,
+        17.199174
+      ],
+      "ciel": [
+        48.214767,
+        17.158718
+      ],
+      "vzdusna_vzdialenost_m": 8940.3,
+      "start_najblizsia": {
+        "stop_id": "000000015500001",
+        "nazov": "Komárovská",
+        "pesia_vzdialenost_m": 279.6
+      },
+      "ciel_najblizsia": {
+        "stop_id": "000000041900001",
+        "nazov": "Tbiliská",
+        "pesia_vzdialenost_m": 43.1
+      },
+      "start_zastavok_do_d_max": 11,
+      "ciel_zastavok_do_d_max": 25
+    },
+    {
+      "id": "D02L-ut0730",
+      "skupina": "D",
+      "cas": "ut0730",
+      "datum": "2026-11-24",
+      "cas_odchodu": 27000,
+      "cas_odchodu_hhmm": "07:30",
+      "start": [
+        48.101387,
+        17.100398
+      ],
+      "ciel": [
+        48.187455,
+        17.049212
+      ],
+      "vzdusna_vzdialenost_m": 10296.3,
+      "start_najblizsia": {
+        "stop_id": "000000002400003",
+        "nazov": "Budatínska",
+        "pesia_vzdialenost_m": 99.1
+      },
+      "ciel_najblizsia": {
+        "stop_id": "000000072100001",
+        "nazov": "Kúpalisko Lamač",
+        "pesia_vzdialenost_m": 145.5
+      },
+      "start_zastavok_do_d_max": 11,
+      "ciel_zastavok_do_d_max": 13
+    },
+    {
+      "id": "D03L-ut1300",
+      "skupina": "D",
+      "cas": "ut1300",
+      "datum": "2026-11-24",
+      "cas_odchodu": 46800,
+      "cas_odchodu_hhmm": "13:00",
+      "start": [
+        48.149481,
+        17.042159
+      ],
+      "ciel": [
+        48.181885,
+        17.127791
+      ],
+      "vzdusna_vzdialenost_m": 7301.8,
+      "start_najblizsia": {
+        "stop_id": "000000046000002",
+        "nazov": "Sihoť",
+        "pesia_vzdialenost_m": 171.3
+      },
+      "ciel_najblizsia": {
+        "stop_id": "000000024500003",
+        "nazov": "Nám. Biely kríž",
+        "pesia_vzdialenost_m": 138.4
+      },
+      "start_zastavok_do_d_max": 7,
+      "ciel_zastavok_do_d_max": 12
+    },
+    {
+      "id": "D04L-so2200",
+      "skupina": "D",
+      "cas": "so2200",
+      "datum": "2026-11-28",
+      "cas_odchodu": 79200,
+      "cas_odchodu_hhmm": "22:00",
+      "start": [
+        48.193206,
+        17.028357
+      ],
+      "ciel": [
+        48.167048,
+        17.137391
+      ],
+      "vzdusna_vzdialenost_m": 8591.5,
+      "start_najblizsia": {
+        "stop_id": "000000009700002",
+        "nazov": "Homolova",
+        "pesia_vzdialenost_m": 143.9
+      },
+      "ciel_najblizsia": {
+        "stop_id": "000000021300004",
+        "nazov": "MiÚ Nové Mesto",
+        "pesia_vzdialenost_m": 212.6
+      },
+      "start_zastavok_do_d_max": 21,
+      "ciel_zastavok_do_d_max": 15
+    }
+  ]
+}

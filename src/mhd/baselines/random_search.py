@@ -28,8 +28,9 @@ P_KONIEC_PRI_CIELI = 0.5  # pravdepodobnosť skončiť, ak je výstup do d_max o
 
 # generátor v2 (4. fáza, osoba A)
 MAX_POKUSOV_USEK = 30     # koľko (nástup, linka, výstup) skúsi, kým nájde spoj v okne
-P_K_CIELU = 0.5           # pravdepodobnosť vybrať výstup z K_CIELU najbližších k cieľu
-K_CIELU = 5
+P_K_CIELU = 0.7           # pravdepodobnosť ťahu smerom k cieľu (inak úplne náhodný úsek)
+K_LINIEK = 5              # ťah k cieľu: jedna z K_LINIEK dvojíc (nástup, linka) najbližšie k cieľu
+K_CIELU = 3               # ťah k cieľu: jeden z K_CIELU výstupov linky najbližších k cieľu
 GENERATORY = ("v1", "v2")
 
 
@@ -134,6 +135,20 @@ class PamatV2(Pamat):
                 za, key=lambda v: (geo.pesia_vzdialenost_m(self.cp.suradnice(v), self.p.ciel, par), v))
         return self._k_cielu[kluc]
 
+    def moznosti_k_cielu(self, bod: tuple[float, float], max_m: float,
+                         par: Parametre) -> list[tuple[str, float, str, list[str]]]:
+        """[(nástup, vzdialenosť, linka, zastávky za)] z okolia bodu, zoradené podľa toho,
+        ako blízko k cieľu sa linka z nástupu dostane (najbližšia zastávka za nástupom)."""
+        kluc = ("k_cielu", bod, max_m)
+        if kluc not in self._okolie_presne:
+            moz = [(z, d, l, za) for z, d in self.okolie_presne(bod, max_m, par)
+                   for l, za in self.moznosti(z)]
+            ciel = self.p.ciel
+            moz.sort(key=lambda m: (geo.pesia_vzdialenost_m(
+                self.cp.suradnice(self.k_cielu(m[2], m[0], m[3], par)[0]), ciel, par), m[0], m[2]))
+            self._okolie_presne[kluc] = moz
+        return self._okolie_presne[kluc]
+
     def okolie_presne(self, bod: tuple[float, float], max_m: float,
                       par: Parametre) -> list[tuple[str, float]]:
         """[(stop_id, pešia vzdialenosť)] do max_m, vzdialenosť ako v dekóderi (bod → zastávka)."""
@@ -154,10 +169,14 @@ def nahodny_kandidat_v2(
 ) -> Kandidat:
     """Náhodný kandidát iba z dekódovateľných úsekov (4. fáza).
 
-    Postup: s pravdepodobnosťou 0,05 trasa iba pešo. Inak od štartu po úsekoch:
-    náhodná zastávka do d_max (pri prestupe do d_prestup od výstupu), náhodná
-    linka a výstup – s pravdepodobnosťou P_K_CIELU jeden z K_CIELU zastávok
-    linky najbližších k cieľu, inak ľubovoľný. Úsek sa prijme, iba ak má spoj
+    Postup: s pravdepodobnosťou 0,05 trasa iba pešo. Inak od štartu po úsekoch
+    z okolia aktuálnej polohy (do d_max od štartu, pri prestupe do d_prestup od
+    výstupu). S pravdepodobnosťou P_K_CIELU ťah k cieľu: jedna z K_LINIEK dvojíc
+    (nástup, linka), ktorých linka sa dostane najbližšie k cieľu, a jeden z
+    K_CIELU jej výstupov najbližších k cieľu; inak náhodná zastávka, linka a
+    výstup. (Smerovanie zvýšilo podiel prípustných kandidátov na testovacích
+    inštanciách z 15 % na 44 %, výsledky v results/final/operatory.md.)
+    Úsek sa prijme, iba ak má spoj
     v časovom okne rovnako ako v dekóderi (chôdza, min_prestup, odchod aj
     príchod najneskôr t0 + H); inak skúsi inú trojicu (najviac MAX_POKUSOV_USEK).
     Skončí, keď je výstup do d_max od cieľa, po 4 úsekoch alebo keď sa už nedá
@@ -181,15 +200,17 @@ def nahodny_kandidat_v2(
     bod, polomer, t = p.start, par.d_max, p.cas_odchodu
     predosla: str | None = None
     while len(useky) < MAX_USEKOV:
-        okolie = [(z, d) for z, d in pamat.okolie_presne(bod, polomer, par) if pamat.moznosti(z)]
-        if not okolie:
+        moznosti = pamat.moznosti_k_cielu(bod, polomer, par)
+        if not moznosti:
             break
         zvoleny = None
         for _ in range(MAX_POKUSOV_USEK):
-            z, d = rng.choice(okolie)
-            linka, za = rng.choice(pamat.moznosti(z))
-            vyber = pamat.k_cielu(linka, z, za, par)[:K_CIELU] if rng.random() < P_K_CIELU else za
-            v = rng.choice(vyber)
+            if rng.random() < P_K_CIELU:
+                z, d, linka, za = rng.choice(moznosti[:K_LINIEK])
+                v = rng.choice(pamat.k_cielu(linka, z, za, par)[:K_CIELU])
+            else:
+                z, d, linka, za = rng.choice(moznosti)
+                v = rng.choice(za)
             chodza = 0 if z == predosla else geo.cas_chodze_s(d, par)
             pripraveny = t + chodza + (par.min_prestup if useky else 0)
             spoj = cp.najblizsi_odchod(linka, z, v, pripraveny, p.datum)

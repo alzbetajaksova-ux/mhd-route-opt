@@ -13,6 +13,15 @@ Stĺpce CSV: instancia, skupina, cas, f_opt, prestupy, kandidat (JSON zoznam
 volani_najblizsi_odchod, f_greedy, greedy_optimalny.
 
 Spustenie:  python scripts/run_referencia.py [--instancie data/instances.json] [--vystup results]
+            [--alfa 5] [--subor referencia.csv]
+
+4. fáza (výstupy v results/final/):
+    python scripts/run_referencia.py --vystup results/final
+    python scripts/run_referencia.py --instancie data/instances_ladenie.json \
+        --vystup results/final --subor referencia_ladenie.csv
+    python scripts/run_referencia.py --alfa 0 --vystup results/final --subor referencia_alfa0.csv
+--alfa mení penalizáciu prestupu α [min] (citlivosť na α); --subor je názov CSV,
+súhrn sa uloží vedľa neho ako <názov>_summary.md.
 """
 
 import argparse
@@ -49,14 +58,18 @@ def main() -> None:
     ap.add_argument("--gtfs", default=str(KOREN / "data" / "gtfs"))
     ap.add_argument("--instancie", default=str(KOREN / "data" / "instances.json"))
     ap.add_argument("--vystup", default=str(KOREN / "results"))
+    ap.add_argument("--alfa", type=float, default=Parametre().penalizacia_prestupu,
+                    help="penalizácia prestupu α [min] (predvolene 5)")
+    ap.add_argument("--subor", default="referencia.csv", help="názov výstupného CSV")
     args = ap.parse_args()
 
     t = time.perf_counter()
     cp = CestovnyPoriadok.nacitaj(args.gtfs)
-    par = Parametre()
+    par = Parametre(penalizacia_prestupu=args.alfa)
     hod = Hodnotitel(cp, par)
     instancie = nacitaj_instancie(args.instancie)
-    print(f"GTFS načítané za {time.perf_counter() - t:.1f} s; {len(instancie)} inštancií")
+    print(f"GTFS načítané za {time.perf_counter() - t:.1f} s; {len(instancie)} inštancií, "
+          f"α = {args.alfa:g} min")
 
     riadky = []
     for p in instancie:
@@ -87,15 +100,18 @@ def main() -> None:
 
     out = Path(args.vystup)
     out.mkdir(parents=True, exist_ok=True)
-    with open(out / "referencia.csv", "w", newline="", encoding="utf-8") as f:
+    csv_cesta = out / args.subor
+    md_cesta = out / f"{Path(args.subor).stem}_summary.md"
+    with open(csv_cesta, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=STLPCE, lineterminator="\n")
         w.writeheader()
         w.writerows(riadky)
-    (out / "referencia_summary.md").write_text(suhrn(riadky), encoding="utf-8", newline="\n")
-    print(f"Uložené: {out / 'referencia.csv'}, {out / 'referencia_summary.md'}")
+    md_cesta.write_text(suhrn(riadky, args.alfa, Path(args.instancie).name),
+                        encoding="utf-8", newline="\n")
+    print(f"Uložené: {csv_cesta}, {md_cesta}")
 
 
-def suhrn(riadky: list[dict]) -> str:
+def suhrn(riadky: list[dict], alfa: float = 5.0, instancie: str = "instances.json") -> str:
     """Markdown súhrn referencie podľa skupín a časov odchodu."""
     def tab(vyber: list[dict], nazov: str) -> str:
         fo = [float(r["f_opt"]) for r in vyber]
@@ -117,6 +133,7 @@ def suhrn(riadky: list[dict]) -> str:
             "optimum iba pešo | optimum s 0 / 1 / 2 / 3 prestupmi | greedy optimálny (Δ ≤ 0,01 min) | "
             "medián Δ greedy [min] | čas výpočtu medián / max [s] |")
     md = ["# Presná referencia optima (RAPTOR)", "",
+          f"Inštancie `data/{instancie}`, α = {alfa:g} min. "
           "Vygenerované skriptom `scripts/run_referencia.py`. Pre každú inštanciu je overené, "
           "že `Hodnotitel.ohodnot` ohodnotí optimálneho kandidáta presne na f_opt a že greedy "
           "nie je lepší ako f_opt. Δ greedy sa počíta iba pri prípustnom greedy riešení.", "",

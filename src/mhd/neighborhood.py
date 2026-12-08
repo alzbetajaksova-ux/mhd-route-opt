@@ -254,7 +254,13 @@ def nahodny_sused(
         Nový kandidát alebo None, ak žiadny pokus neuspel (napr. trasa iba pešo).
     """
     operatory = OPERATORY if operatory is None else operatory
-    nazvy = list(operatory)
+    # operátory s atribútom `pouzitelny` (v2) sa ponúknu iba kandidátovi, na ktorého
+    # sa dajú použiť (napr. pridaj_prvy_usek iba trase iba pešo); v1 ho nemajú,
+    # takže ich výber aj volania rng ostávajú ako v 3. fáze
+    nazvy = [n for n in operatory
+             if getattr(operatory[n], "pouzitelny", None) is None or operatory[n].pouzitelny(k)]
+    if not nazvy:
+        return None
     for _ in range(MAX_POKUSOV):
         sused = operatory[rng.choice(nazvy)](k, p, cp, par, rng)
         if sused is not None:
@@ -294,6 +300,7 @@ def susedia(
 # ============================================================ 4. fáza: operátory v2
 MAX_KONTROL = 40  # koľko kandidátov najviac operátor v2 overí, kým vráti None
 K_CIELU = 5       # pridaj_prvy_usek: koľko výstupov najbližších k cieľu uprednostní
+MAX_MOZNOSTI = 200  # nahrad_dva_prestupy: po koľkých nájdených dvojiciach liniek prestane hľadať
 
 
 def casy_usekov(
@@ -534,16 +541,38 @@ def nahrad_dva_prestupy(k, p, cp, par, rng):
         a, c = k.useky[i], k.useky[i + 2]
         moznosti.extend(_nahrad(k, i, [Usek(l, a.nastup, c.vystup)], 3)
                         for l in _linky_do(cp, a.nastup, c.vystup, p))
-        for l1 in cp.linky_na_zastavke(a.nastup, p.datum):
-            for m in cp.zastavky_za(l1, a.nastup, p.datum):
-                if m == c.vystup:
-                    continue
-                for m2 in _okolie_v2(cp, cp.suradnice(m), par.d_prestup, par):
-                    moznosti.extend(
-                        _nahrad(k, i, [Usek(l1, a.nastup, m), Usek(l2, m2, c.vystup)], 3)
-                        for l2 in _linky_do(cp, m2, c.vystup, p) if l2 != l1)
+        # dvojice (linka, prestupná zastávka) v náhodnom poradí; po MAX_MOZNOSTI
+        # nájdených možnostiach stačí (úplný výpočet trval ~3 ms na volanie)
+        prechody = [(l1, m) for l1 in cp.linky_na_zastavke(a.nastup, p.datum)
+                    for m in cp.zastavky_za(l1, a.nastup, p.datum) if m != c.vystup]
+        rng.shuffle(prechody)
+        najdene = 0
+        for l1, m in prechody:
+            if najdene >= MAX_MOZNOSTI:
+                break
+            for m2 in _okolie_v2(cp, cp.suradnice(m), par.d_prestup, par):
+                for l2 in _linky_do(cp, m2, c.vystup, p):
+                    if l2 != l1:
+                        moznosti.append(_nahrad(k, i, [Usek(l1, a.nastup, m),
+                                                       Usek(l2, m2, c.vystup)], 3))
+                        najdene += 1
     return _prvy_platny(moznosti, p, cp, par, rng)
 
+
+# kedy sa operátor v2 dá použiť (podľa počtu úsekov); nahodny_sused ponúkne iba tieto
+_POUZITELNOST = {
+    zmen_nastup_v2: lambda n: n >= 1,
+    zmen_vystup_v2: lambda n: n >= 1,
+    vymen_linku_v2: lambda n: n >= 1,
+    oprav_o1: lambda n: n >= 1,
+    posun_prestupu_v2: lambda n: n >= 2,
+    odober_prestup_v2: lambda n: n >= 2,
+    pridaj_prestup_v2: lambda n: 1 <= n < MAX_USEKOV,
+    pridaj_prvy_usek: lambda n: n == 0,
+    nahrad_dva_prestupy: lambda n: n >= 3,
+}
+for _op, _podmienka in _POUZITELNOST.items():
+    _op.pouzitelny = (lambda podm: lambda k: podm(len(k.useky)))(_podmienka)
 
 OPERATORY_V2: dict[str, Operator] = {
     "zmen_nastup": zmen_nastup_v2,
