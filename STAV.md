@@ -104,6 +104,39 @@ perturbácia/mutácia operátormi). `scripts/skuska_metod.py --metody greedy,ils
 prejde s „Kontrola kontraktu: OK“. `info` oboch metód obsahuje pôvod najlepšieho riešenia,
 počet perturbácií/generácií, potomkov lepších ako rodičia a štatistiku operátorov.
 
+## Osoba C – finálny experiment, výsledky a diskusia
+
+Vetva `feat/experiment-v4` (stavia na `feat/metody-v4` od B).
+
+| úloha | stav | súbory |
+|---|---|---|
+| rozšírený `run_experiments.py` (pokuta, μ, α, operátory, generátor, parametre metód, seedy, skupiny; Friedman, Wilcoxon + Holm, 5 kritérií, prípustné iba na riešiteľných) | ✅ | `scripts/run_experiments.py`; bez nových prepínačov rovnaké výsledky ako v 3. fáze (overené) |
+| celý finálny experiment jedným príkazom | ✅ | `scripts/run_final.py` → `results/final/{hlavne,ablacia,rozpocet,alfa}/`, `results/final/summary.md`, 5 grafov |
+| testy štatistiky a konfigurácie | ✅ | `tests/test_experiment_v4.py` (11); celý `pytest` 525 passed |
+| beh: 18 240 behov, 75 min na 10 procesoch, žiadny f < f_opt; opakovaný beh vzorky (33 behov) zhodný | ✅ | `results/final/` |
+| kapitola 6 Výsledky, kapitola 7 Diskusia | ✅ | `report/final/kap6_vysledky.md`, `kap7_diskusia.md` |
+| čísla „po“ v kap. 8, 9, prílohe a snímkach A (`[C: …]`) | ✅ | `report/final/kap8_obmedzenia.md`, `kap9_spatna_vazba.md`, `priloha_navod.md`, `snimky_A.md` |
+| README: `run_final.py`, riadky 4. odovzdávky v „Prehľad pre hodnotenie“ | ✅ | `README.md` |
+| zložená správa (Word/PDF), prezentácia, zip | ⏳ | |
+
+**Hlavné výsledky (`results/final/summary.md`):**
+
+- Na D: prípustné behy ILS 93,1 %, mGA 96,1 % (3. fáza IV-R 63 %, GA 77 %); úspešnosť
+  (nájdené optimum) ILS 74 %, mGA 86 %, greedy 22 %, náhodné (generátor v2) 57 %.
+- Friedman: najlepšie priemerné poradie mGA, potom ILS a náhodné; na S aj D p < 10⁻⁶.
+- Wilcoxon + Holm: ILS aj mGA významne lepšie ako greedy na S (11 / 0, p_Holm = 0,04995)
+  aj D (13 / 0, p_Holm = 0,022) a ako IV-R a GA verzie 3. **Proti náhodnému hľadaniu
+  s generátorom v2 na S ani D nie** (mGA 5 / 0 a 8 / 0, p_Holm 0,26 a 0,07; spolu cez 60
+  inštancií áno: 13 / 0, p_Holm = 0,0088).
+- Kritériá: mGA 4 z 5 (nesplnené 3), ILS 3 z 5 (nesplnené 3 a 5 – 93,1 % na D). Neprípustné
+  behy sú takmer všetky na D01-so2200.
+- Ablácia: prínos je takmer celý z operátorov a generátora v2 (23 – 25 / 0 inštancií,
+  p_Holm ≤ 5,5 · 10⁻⁵); pokuta „miera“ proti „pocet“ významne nepomohla (ILS 4 / 3,
+  mGA 1 / 3). Text kap. 9 (A) je podľa toho upravený v stĺpci „výsledok“.
+
+**Pre A a B:** ablácia beží na 42 inštanciách S a D (S 24 + D 18), nie na 35, ako uvádza
+plán a `report/final/kap5_experiment.md` – B, oprav číslo v kap. 5.
+
 # 3. fáza – prvé výsledky s navrhnutými metódami
 
 ## Odovzdávka 3 – kontrolný zoznam (stav k 30. 11. 2026)

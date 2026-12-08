@@ -50,7 +50,8 @@ nevedela, kam ísť.
 - Odovzdávka 1: d_tr a τ, λ = 200 min, V(x) iba z O1, O5, O6.
 - Odovzdávka 3: inštancia bez riešenia → opravené inštancie; nízky podiel prípustných →
   pokuta podľa miery a nový štart; nevhodná implementácia → operátory v2.
-- Výsledok: [C: % prípustných behov ILS a mGA na dlhých trasách, ablácia].
+- Výsledok: prípustné behy na D – ILS 93 %, mGA 96 % (3. fáza: IV-R 63 %, GA 77 %);
+  ablácia: zlepšenie prinieslo hlavne prepnutie operátorov a generátora na v2.
 
 ---
 
