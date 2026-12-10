@@ -135,7 +135,7 @@ Vetva `feat/experiment-v4` (stavia na `feat/metody-v4` od B).
 | kapitola 6 Výsledky, kapitola 7 Diskusia | ✅ | `report/final/kap6_vysledky.md`, `kap7_diskusia.md` |
 | čísla „po“ v kap. 8, 9, prílohe a snímkach A (`[C: …]`) | ✅ | `report/final/kap8_obmedzenia.md`, `kap9_spatna_vazba.md`, `priloha_navod.md`, `snimky_A.md` |
 | README: `run_final.py`, riadky 4. odovzdávky v „Prehľad pre hodnotenie“ | ✅ | `README.md` |
-| finálna správa (Word + PDF, 20 strán, kap. 1 – 10 + príloha) | ✅ | `scripts/zloz_dokument.py --final` → `Zadanie2_Finalna_odovzdavka.docx` / `.pdf`; kap. 5 (B): ablácia na 42, nie 35 inštanciách – opravené |
+| finálna správa (Word + PDF, 23 strán, kap. 1 – 10 + príloha) | ✅ | `scripts/zloz_dokument.py --final` → `Zadanie2_Finalna_odovzdavka.docx` / `.pdf`; kap. 5 (B): ablácia na 42, nie 35 inštanciách – opravené |
 | prezentácia (12 snímok, poradie A → B → C → A) a podklady C | ✅ | deck v Claude (odkaz v tímovej skupine), `report/final/snimky_C.md` s odpoveďami na otázky z obhajoby |
 | zip cez `git archive`, testy v rozbalenom zipe | ✅ | po zlúčení do `main` vytvoriť znova z `main` |
 | kap. 9 (A): riadok „odovzdávka 2“ má stále „[doplniť pripomienky, ak nejaké boli]“ | ⏳ | A: doplniť alebo napísať „bez pripomienok“ |
