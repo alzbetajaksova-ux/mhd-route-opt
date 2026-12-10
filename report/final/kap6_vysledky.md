@@ -11,7 +11,8 @@ vzorky (3 inštancie, 6 metód, 2 seedy) dal rovnaké výsledky aj rovnakých ka
 ## 6.1 Hlavné porovnanie
 
 Na 60 testovacích inštanciách bežal greedy raz a ostatné metódy 20-krát (seedy 0 – 19),
-vždy s 1 000 vyhodnoteniami. Tabuľka uvádza kvalitu podľa skupín: prípustné behy,
+vždy s 1 000 vyhodnoteniami. Toto je finálne riešenie s generátorom v2. Dodatočné
+vylepšenie v3 je v kap. 6.6. Tabuľka uvádza kvalitu podľa skupín: prípustné behy,
 medián Δ, úspešnosť (podiel behov, ktoré našli optimum) a σ f cez seedy.
 
 Tab. X: Hlavné porovnanie (results/final/summary.md, časť 1)
@@ -78,6 +79,7 @@ Tab. X: Kritériá vhodnosti stanovené pred experimentom (kap. 5)
 | 4. σ f na D < 19 min | splnené (4,2 min) | splnené (1,8 min) |
 | 5. riešiteľné D: prípustné v ≥ 95 % behov | **nesplnené (93,1 %)** | splnené (96,1 %) |
 
+Toto sú výsledky s generátorom v2. S generátorom v3 splní kritérium 5 aj ILS (kap. 6.6).
 mGA splnil štyri kritériá z piatich, ILS tri. Pre porovnanie: IV-R a GA verzie 3
 nesplnili kritériá 3 ani 5. Prípustné behy na D mali 68,6 % a 83,3 %.
 
@@ -161,3 +163,83 @@ Tab. X: Citlivosť na α – priemerný počet prestupov prípustných riešení
   príchodu. Pri α = 0 má preto medián Δ 7,8 %, pri α ≥ 5 už 0 %.
 - **Kvalita ILS a mGA na α nezávisí:** prípustné behy 98,2 – 98,8 %, medián Δ 0 % pri
   každom α.
+
+## 6.6 Dodatočné vylepšenie: generátor v3 a potvrdenie na nových inštanciách
+
+Zlyhania v kap. 6.2 boli skoro všetky na jednej inštancii, D01-so2200. Preto sme pridali
+generátor v3, ktorý nepúšťa trasu, z ktorej sa už nedá dostať k cieľu (kap. 4.3). Overili
+sme ho na troch sadách: na 12 ťažkých ladiacich inštanciách (5 seedov), na 60 nových
+potvrdzujúcich inštanciách (20 seedov) a na testovacej sade (20 seedov). Testovaciu sadu
+berieme iba ako diagnostiku, lebo sme pri návrhu poznali jej zlyhania.
+
+Tab. X: Dlhé trasy (D): prípustné behy a úspešnosť (nájdené optimum), v2 → v3
+
+| sada | metóda | prípustné | úspešnosť |
+|---|---|---|---|
+| ťažké ladiace (12 × 5) | náhodné | 100 % → 100 % | 48,3 % → 85,0 % |
+| | ILS | 90,0 % → 100 % | 55,0 % → 96,7 % |
+| | mGA | 100 % → 100 % | 80,0 % → 100 % |
+| potvrdzujúca (18 × 20) | náhodné | 96,4 % → 100 % | 48,9 % → 63,1 % |
+| | ILS | 92,2 % → 100 % | 61,1 % → 77,2 % |
+| | mGA | 99,4 % → 100 % | 75,3 % → 85,3 % |
+| testovacia (18 × 20) | náhodné | 97,2 % → 100 % | 57,2 % → 77,5 % |
+| | ILS | 93,1 % → 95,8 % | 73,9 % → 84,2 % |
+| | mGA | 96,1 % → 100 % | 85,8 % → 87,2 % |
+
+- **Prípustné behy.** Na potvrdzujúcej sade nájdu všetky tri metódy prípustnú trasu v 100 %
+  behov na dlhých trasách. Na testovacej sade ostalo jediné zlyhanie: ILS na D01-so2200
+  (15 z 20 behov). Náhodné hľadanie a mGA majú na tej istej inštancii 100 % prípustných
+  behov (predtým mGA 14 z 20 neprípustných). Čo ILS na tejto inštancii robí zle, sme
+  nepreskúmali.
+- **Úspešnosť.** Podiel behov, ktoré našli optimum, vzrástol pri ILS o 10 – 42 percentuálnych
+  bodov a pri mGA o 1 – 20 bodov, podľa sady.
+- **Čas.** mGA trvá 1,0 → 1,5 s a náhodné hľadanie 0,7 → 1,2 s na beh (testovacia sada),
+  ILS ostáva pri 3,4 s. Výpočet dosiahnuteľnosti je 0,05 – 0,5 s na inštanciu.
+- **v3 oproti v2 pre tú istú metódu** nie je po Holmovej korekcii významné (p_Holm ≥ 0,16).
+  Medián Δ je už vo v2 väčšinou 0 %, takže test nemá z čoho vyberať. Zlepšenie je v podiele
+  prípustných behov a v úspešnosti.
+- **Žiadny beh nemá f < f_opt** (3 660 behov v3 na každej z dvoch väčších sád).
+
+**Kritériá vhodnosti s v3** (testovacia / potvrdzujúca sada):
+
+| kritérium | ILS | mGA |
+|---|---|---|
+| 1. K a S: prípustné v ≥ 95 % behov | splnené (100 % / 100 %) | splnené (100 % / 100 %) |
+| 2. medián Δ ≤ 5 % | splnené (0 % / 0 %) | splnené (0 % / 0 %) |
+| 3. významne lepšia ako greedy aj náhodné hľadanie v S a D | **nesplnené** | **nesplnené** |
+| 4. σ f na D < 19 min | splnené (0,9 / 3,0 min) | splnené (1,0 / 1,0 min) |
+| 5. riešiteľné D: prípustné v ≥ 95 % behov | **splnené** (95,8 % / 100 %) | **splnené** (100 % / 100 %) |
+
+S v3 spĺňajú ILS aj mGA štyri kritériá z piatich. Kritérium 5 sa zmenilo z nesplneného
+(ILS) a tesne splneného (mGA, 96,1 %) na splnené pre oba prístupy na oboch sadách.
+
+**Prečo kritérium 3 stále nevychádza.** Oba prístupy sú proti greedy významne lepšie v S
+aj D na oboch sadách (p_Holm ≤ 0,03). Proti náhodnému hľadaniu to na S a D nestačí. Na
+potvrdzujúcej sade je p_Holm 0,083 (S) a 0,055 (D) pre ILS a 0,086 a 0,054 pre mGA. Cez
+všetkých 60 inštancií sú obe významne lepšie (14 / 0, p_Holm = 0,003). Je to aj preto, že
+náhodné hľadanie používa ten istý generátor v3 a zlepšilo sa tiež (úspešnosť na D z 49 %
+na 63 %). Veľká časť zlepšenia pochádza z generátora, nie z metaheuristík.
+
+**Doplnok k bodu 3.** Test v kritériu 3 porovnáva mediány a na väčšine inštancií je medián
+oboch metód 0 %, takže rozhoduje iba 5 – 7 inštancií. Preto sme doplnkovo porovnali
+**úspešnosť na inštanciu** (podiel behov s nájdeným optimom). Nie je to nové kritérium ani
+náhrada pôvodného.
+
+Tab. X: Doplnok: úspešnosť metódy proti náhodnému hľadaniu (v3), p_Holm cez 4 testy
+v sade (ILS a mGA × S a D)
+
+| metóda | skupina | úspešnosť / náhodné (obe sady) | testovacia | potvrdzujúca | obe sady spolu |
+|---|---|---|---|---|---|
+| ILS | S | 85,2 % / 70,1 % | 0,023 | 0,031 | 0,0008 |
+| ILS | D | 80,7 % / 70,3 % | 0,037 | 0,16 | 0,028 |
+| mGA | S | 84,6 % / 70,1 % | 0,013 | 0,053 | 0,0008 |
+| mGA | D | 86,2 % / 70,3 % | 0,022 | 0,055 | 0,0013 |
+
+mGA je na oboch sadách spolu významne lepší ako náhodné hľadanie v S aj D. ILS je
+významný v S, v D iba tesne. Na samotnej potvrdzujúcej sade je mGA tesne nad hranicou.
+Táto analýza vznikla až po zistení, že kritérium 3 nevyšlo, a spojenie sád je naše
+rozhodnutie po výsledkoch. Berieme ju preto ako vysvetlenie, nie ako dôkaz.
+
+**Pokuta.** Normalizovaná pokuta `miera_log` nepomohla. Na ťažkých ladiacich inštanciách
+dostal ILS s v3 pri počte porušení úspešnosť 96,7 %, pri `miera_log` s μ = 10 tiež 96,7 %
+a pri pôvodnej miere 93,3 %. Pokutu preto nemeníme (výsledky v `results/final/v3/`).

@@ -30,3 +30,12 @@ Výsledky platia za týchto podmienok:
   optimum vypočítať (RAPTOR). Vďaka tomu vieme kvalitu metód odmerať presne. Pri
   viacerých kritériách alebo pri neistých časoch by taký presný výpočet bol oveľa
   ťažší a tam majú metaheuristiky väčší význam.
+
+- **Generátor v3 sme navrhovali podľa známych zlyhaní.** Navrhli sme ho po tom, čo sme
+  videli, kde zlyháva testovacia sada. Preto ju berieme iba ako diagnostiku a čestné
+  čísla sú z ťažkých ladiacich a z potvrdzujúcej sady (kap. 5 a 6.6).
+- **Doplnková analýza vznikla po výsledkoch.** Porovnanie úspešnosti na inštanciu a
+  spojenie dvoch sád sme pridali až po zistení, že kritérium 3 nevyšlo. Berieme ho ako
+  vysvetlenie, nie ako dôkaz.
+- **Dosiahnuteľnosť nepozná časy.** Generátor v3 zná iba to, ktoré linky kam idú. Trasa
+  preto môže byť aj tak neprípustná, ak spoj v čase neexistuje.

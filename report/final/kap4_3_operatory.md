@@ -52,10 +52,10 @@ kandidátov na 60 testovacích inštanciách, generátory po 12 000 kandidátov)
 Úprava odstránila nedekódovateľných susedov a kandidátov úplne. Podiel volaní bez
 výsledku klesol na polovicu a generátor vytvára šesťkrát viac prípustných kandidátov.
 Porušenie O1 medzi susedmi však ostáva okolo 90 %. Jeden malý krok len zriedka posunie
-koniec trasy na menej ako 800 m od cieľa. K prípustnosti preto vedie najmä pokuta
-podľa miery porušenia: sused bližšie k prípustnosti vznikne v 37 % prípadov namiesto
-22 %. Cena je čas: overenie spojov urobí z jedného suseda 0,7 ms namiesto 0,06 ms,
-preto vo výsledkoch uvádzame aj čas behu.
+koniec trasy na menej ako 800 m od cieľa. Sused bližšie k prípustnosti vznikne v 37 %
+prípadov namiesto 22 %. Ablácia v kap. 6.3 ukázala, že hlavný prínos majú nové operátory
+a generátor, nie pokuta podľa miery. Cena je čas: overenie spojov urobí z jedného
+suseda 0,7 ms namiesto 0,06 ms, preto vo výsledkoch uvádzame aj čas behu.
 
 **Presná referencia.** Presné optimum f_opt každej inštancie počíta algoritmus RAPTOR
 s rovnakými pravidlami ako dekóder (kap. 6.1 odovzdávky 3). Vo finálnom riešení ho
@@ -64,3 +64,21 @@ metód sa nepoužíva. Referencia je vypočítaná pre 60 testovacích a 12 ladi
 inštancií a pre penalizáciu prestupu α ∈ {0, 3, 5, 10} min. Všetky inštancie majú
 konečné f_opt. Pri vyššom α má optimum menej prestupov: priemerne 0,93 pri α = 0 a 0,62
 pri α = 10 (`results/final/referencia_alfa*.csv`).
+
+**Generátor v3 (dodatočné vylepšenie).** Po finálnom experimente sme videli, kde metódy
+ešte zlyhávajú: na dlhých nočných trasách (napríklad D01 v sobotu o 22:00). Generátor v2
+tam nájde prípustnú trasu iba v 0,05 % pokusov. Trasa totiž väčšinou skončí ďaleko od
+cieľa a už nezostane úsek, ktorým by sa tam dalo dostať.
+
+Generátor v3 preto raz na začiatku zistí, koľko jázd treba po výstupe na každej
+zastávke, aby sa cestujúci dostal do 800 m od cieľa (modul `src/mhd/dosah.py`).
+Pozerá sa len na to, ktoré linky kam idú, nie na časy. Potom ponúka iba úseky, po
+ktorých sa dá cieľ dosiahnuť v zostávajúcom počte úsekov, a uprednostní tie s najmenším
+počtom zostávajúcich jázd. Tento výpočet trvá 0,05 – 0,5 s na inštanciu a nemíňa
+rozpočet vyhodnotení. RAPTOR sa v metódach nepoužíva. Nie je to presné riešenie: spoj
+v čase nemusí existovať, takže trasa môže byť aj tak neprípustná.
+
+Zapína sa nastavením `operatory="v3"` (ILS a memetický GA) alebo `generator="v3"`
+(náhodné hľadanie). Verzie v1 a v2 ostali bez zmeny, takže výsledky sa dajú zopakovať a
+porovnať. Vyskúšali sme aj normalizovanú pokutu (`penalizacia="miera_log"`), v ktorej sa
+prekročenia meria v rovnakej mierke. Nepomohla, preto ju nepoužívame (kap. 6.6).

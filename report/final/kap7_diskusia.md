@@ -60,7 +60,8 @@ tam vedie električkou a autobusom s jedným prestupom. Večer premávajú spoje
 takže väčšina trás, ktoré tvorí generátor aj operátory, končí mimo 800 m od cieľa.
 Z takej trasy sa jedným krokom nedá dostať do prípustnej oblasti. Ďalších 5 behov ILS
 na D05-ut0730 skončí s príchodom po t₀ + 3 h. Väčší rozpočet pomáha: pri 4 000
-vyhodnoteniach nájde mGA na D prípustnú trasu v 99,4 % behov.
+vyhodnoteniach nájde mGA na D prípustnú trasu v 99,4 % behov. Tieto zlyhania sme
+neskôr z veľkej časti opravili generátorom v3 (nižšie).
 
 **Kedy sa ktorá metóda oplatí.**
 
@@ -83,3 +84,14 @@ pevný cestovný poriadok. Metaheuristiky stoja na reprezentácii a ohodnotení,
 nevyžadujú túto štruktúru. Rovnako pracujú aj pri ďalších kritériách alebo
 obmedzeniach (pohodlie, cena, preferencie liniek), kde jednoduchý presný algoritmus
 po kolách nestačí. Obmedzenia záverov sú v kap. 8.
+
+**Čo priniesol generátor v3.** Generátor v3 ponúka iba úseky, po ktorých sa dá cieľ
+dosiahnuť (kap. 4.3). Na nových inštanciách, ktoré sme pri návrhu nevideli, nájdu ILS aj
+mGA prípustnú trasu na dlhých trasách v 100 % behov (predtým 92 % a 99 %) a úspešnosť
+(nájdené optimum) vzrástla pri ILS zo 61 % na 77 % a pri mGA zo 75 % na 85 % (kap. 6.6).
+Kritérium 5 teda splnili oba prístupy. Zlepšila sa ale aj náhodné hľadanie, ktoré
+používa ten istý generátor: jeho úspešnosť na D vzrástla zo 49 % na 63 %. Rozdiel medzi
+metaheuristikami a náhodným hľadaním preto ostal podobný ako predtým a kritérium 3
+nevychádza (p_Holm 0,054 – 0,086). Je to dôležité zistenie: veľká časť prínosu je v lepšom
+generátore trás, nie v samotnom algoritme. Metaheuristiky pridávajú hlavne istotu
+(úspešnosť 85 % a 77 % oproti 63 %), čo sa v teste mediánov ukáže slabo.
