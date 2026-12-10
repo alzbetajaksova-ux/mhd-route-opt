@@ -39,7 +39,7 @@ def test_polia_tried():
     ]
     assert polia(Hodnotenie) == [
         "itinerar", "celkovy_cas_s", "prestupy", "chodza_m",
-        "f", "g", "pripustny", "dekodovatelny", "porusenia", "miera_porusenia",
+        "f", "g", "pripustny", "dekodovatelny", "porusenia", "miera_porusenia", "miera_log",
     ]
 
 

@@ -97,6 +97,8 @@ class Hodnotenie:
         miera_porusenia: M – súčet pomerných prekročení limitov (O1, O5, O6);
             0 pri prípustnom kandidátovi. Do g sa pripočíta μ · M iba pri
             Parametre.penalizacia = 'miera'; počíta sa vždy (kvôli analýze).
+        miera_log: M_log – normalizovaná miera porušenia Σ log(1 + x_i), do g sa
+            pripočíta μ · M_log iba pri penalizacia = 'miera_log' (pozri evaluate.py).
     """
 
     itinerar: list[CastTrasy]
@@ -109,3 +111,4 @@ class Hodnotenie:
     dekodovatelny: bool
     porusenia: list[str] = field(default_factory=list)
     miera_porusenia: float = 0.0
+    miera_log: float = 0.0

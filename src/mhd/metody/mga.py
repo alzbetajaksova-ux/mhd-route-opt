@@ -139,14 +139,14 @@ def spusti(
     """
     nast = _nastavenia(nastavenia)
     n_pop, elita = nast["velkost_populacie"], nast["elita"]
-    v2 = nast["operatory"] == "v2"
+    v2 = nast["operatory"] in ("v2", "v3")
 
     rz = Rozpocet(hodnotitel, p, rozpocet)
     rng = random.Random(seed)
     cp = CestovnyPoriadokPamat(cp)
     operatory = pomocne.sada_operatorov(nast["operatory"])
     odober = operatory["odober_prestup"]
-    gen, pamat = pomocne.generator(nast["operatory"], cp, p)
+    gen, pamat = pomocne.generator(nast["operatory"], cp, p, par)
     info: dict = {
         "generacie": 0, "generacia_najlepsieho": 0, "povod_najlepsieho": "greedy",
         "krizenia_s_bodom": 0, "krizenia_bez_bodu": 0, "krizenia_nedekodovatelne": 0,

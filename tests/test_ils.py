@@ -210,7 +210,7 @@ def test_nastavenia(cp):
     with pytest.raises(TypeError):
         spusti_ils(cp, p, 10, nieco=1)
     for zle in ({"vzorka": 0}, {"stagnacia": 1.5}, {"sila": True}, {"prijatie": "vzdy"},
-                {"T0": 0}, {"T0": -1.0}, {"starty": -1}, {"operatory": "v3"},
+                {"T0": 0}, {"T0": -1.0}, {"starty": -1}, {"operatory": "v4"},
                 {"perturbacia": "nic"}):
         with pytest.raises(ValueError):
             spusti_ils(cp, p, 10, **zle)

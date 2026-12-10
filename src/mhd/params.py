@@ -7,6 +7,9 @@ Jednotky sú uvedené pri každom parametri.
 from dataclasses import dataclass
 
 
+PENALIZACIE = ("pocet", "miera", "miera_log")
+
+
 @dataclass(frozen=True)
 class Parametre:
     """Parametre modelu.
@@ -30,6 +33,11 @@ class Parametre:
             'miera' – g = f + λ · V + μ · M, kde M je súčet pomerných prekročení
             limitov (pozri Hodnotitel.ohodnot). Prípustný kandidát má M = 0,
             takže f aj poradie prípustných kandidátov sa nemenia.
+            'miera_log' – g = f + λ · V + μ · M_log, kde M_log = Σ log(1 + x_i) a x_i sú
+            prekročenia limitov: chôdza a prestup relatívne k d_max
+            a d_prestup, príchod po limite relatívne k času chôdze na d_max
+            (~10 min), prestupy relatívne k K_max. Logaritmus zabráni, aby jedno
+            veľmi veľké prekročenie (napr. chôdza 6,7 km) prevalcovalo ostatné.
         mu: váha miery porušenia μ [min] pri penalizacia = 'miera'; M = 1
             znamená prekročenie limitu o 100 % (napr. chôdza 1 600 m pri d_max = 800 m).
     """
@@ -47,7 +55,7 @@ class Parametre:
     mu: float = 100.0
 
     def __post_init__(self) -> None:
-        if self.penalizacia not in ("pocet", "miera"):
-            raise ValueError(f"penalizacia musí byť 'pocet' alebo 'miera', nie {self.penalizacia!r}")
+        if self.penalizacia not in PENALIZACIE:
+            raise ValueError(f"penalizacia musí byť jedna z {PENALIZACIE}, nie {self.penalizacia!r}")
         if self.mu < 0:
             raise ValueError("mu musí byť ≥ 0")

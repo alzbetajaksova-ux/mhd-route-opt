@@ -98,3 +98,37 @@ def test_nahodne_s_generatorom_na_nepripustnej(nepripustna, generator):
     v = METODY["nahodne"](Hodnotitel(cp, par), cp, p, par, rozpocet=200, seed=0,
                           generator=generator)
     assert not v.pripustny and v.pocet_vyhodnoteni == 200
+
+
+# ------------------------------------------------------------ ťažké ladiace a potvrdzujúce sady
+def _vsetky_body(*sady) -> set:
+    return {b for s in sady for p in s for b in (p.start, p.ciel)}
+
+
+def test_tazke_ladiace_instancie():
+    tazke = nacitaj_instancie(DATA / "instances_ladenie_tazke.json")
+    assert len(tazke) == 12 and all(skupina(p.id) == "D" and "T-" in p.id for p in tazke)
+    ine = _vsetky_body(nacitaj_instancie(DATA / "instances.json"),
+                       nacitaj_instancie(DATA / "instances_ladenie.json"),
+                       nacitaj_instancie(DATA / "instances_potvrdenie.json"))
+    assert not _vsetky_body(tazke) & ine
+
+
+def test_potvrdzujuca_sada():
+    potv = nacitaj_instancie(DATA / "instances_potvrdenie.json")
+    test = nacitaj_instancie(DATA / "instances.json")
+    assert len(potv) == 60 and len({p.id for p in potv}) == 60
+    sk = [skupina(p.id) for p in potv]
+    assert (sk.count("K"), sk.count("S"), sk.count("D")) == (18, 24, 18)
+    assert not _vsetky_body(potv) & _vsetky_body(
+        test, nacitaj_instancie(DATA / "instances_ladenie.json"),
+        nacitaj_instancie(DATA / "instances_ladenie_tazke.json"),
+        nacitaj_instancie(DATA / "instances_nepripustne.json"))
+
+
+@pytest.mark.parametrize("subor,pocet", [("referencia_ladenie_tazke.csv", 12),
+                                         ("referencia_potvrdenie.csv", 60)])
+def test_referencia_novych_sad_riesitelna(subor, pocet):
+    with open(REF / subor, encoding="utf-8") as f:
+        riadky = list(csv.DictReader(f))
+    assert len(riadky) == pocet and all(math.isfinite(float(r["f_opt"])) for r in riadky)

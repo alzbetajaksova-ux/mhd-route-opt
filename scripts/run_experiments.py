@@ -942,9 +942,9 @@ def main() -> int:
     ap.add_argument("--mu", type=float, default=Parametre().mu, help="váha miery porušenia μ [min]")
     ap.add_argument("--alfa", type=float, default=Parametre().penalizacia_prestupu,
                     help="penalizácia prestupu α [min]")
-    ap.add_argument("--operatory", default="", choices=["", "v1", "v2"],
+    ap.add_argument("--operatory", default="", choices=["", "v1", "v2", "v3"],
                     help="sada operátorov ILS a mGA (predvolene podľa metódy, t. j. v2)")
-    ap.add_argument("--generator", default="", choices=["", "v1", "v2"],
+    ap.add_argument("--generator", default="", choices=["", "v1", "v2", "v3"],
                     help="generátor náhodného hľadania (predvolene v1 ako v 3. fáze)")
     ap.add_argument("--parametre", default="", help="JSON s nastaveniami metód (kľúč = metóda)")
     ap.add_argument("--seedy", default="", help="seedy náhodných metód, napr. 0-9 alebo 0,3,5")

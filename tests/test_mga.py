@@ -166,6 +166,6 @@ def test_nastavenia(cp):
         spusti_mga(cp, p, 10, nieco=1)
     for zle in ({"velkost_populacie": 1}, {"elita": 40}, {"p_krizenia": 1.5},
                 {"p_mutacie": -0.1}, {"turnaj": 0}, {"p_ls": "vsetci"}, {"p_ls": 2},
-                {"ls_krokov": 0}, {"stagnacia_gen": 0.5}, {"operatory": "v3"}):
+                {"ls_krokov": 0}, {"stagnacia_gen": 0.5}, {"operatory": "v4"}):
         with pytest.raises(ValueError):
             spusti_mga(cp, p, 10, **zle)

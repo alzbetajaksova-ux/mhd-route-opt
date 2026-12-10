@@ -10,6 +10,18 @@ mhd.referencia.optimum) nájde prípustnú trasu (konečné f_opt).
    porovnať s 3. fázou.
 2. Neriešiteľné (data/instances_nepripustne.json): nahradené inštancie. Testy
    overujú, že metódy na nich vrátia neprípustný výsledok a nespadnú.
+4. Ťažké ladiace (data/instances_ladenie_tazke.json, 12 dlhých inštancií, seed 777):
+   riešiteľné dlhé trasy, na ktorých generátor v2 nájde prípustnú trasu najviac v
+   5 % z 200 pokusov (väčšina nočných a viacprestupových trás). Vyberajú sa podľa
+   obtiažnosti generátora, nie podľa výsledkov ILS či mGA; nemajú spoločný štart ani
+   cieľ s testovacími ani s ladiacimi. Ladia sa na nich μ a nastavenia generátora
+   v3; id má za číslom „T“, napr. D01T-so2200.
+5. Potvrdzujúce (data/instances_potvrdenie.json, 60 inštancií, seed 2027): rovnaká
+   štruktúra ako testovacie (20 dvojíc × 3 časy, 6 K / 8 S / 6 D, všetky riešiteľné),
+   ale iné dvojice. Vznikli až po návrhu generátora v3, ktorý sa navrhoval so
+   znalosťou testovacej sady, preto na nich overujeme, že zlepšenie nie je
+   prispôsobené testu. Nepoužívajú sa na ladenie ani rozhodovanie. Dvojice sa
+   nekryjú s inými sadami; ak by sa kryli, vyberie sa ďalší seed.
 3. Ladiace (data/instances_ladenie.json, 12 inštancií): 4 K, 4 S a 4 D dvojice
    z iného seedu (predvolene 4242), každá v jednom čase odchodu (časy sa
    striedajú); id má za číslom „L“, napr. K01L-ut0730. Žiadna dvojica nie je spoločná s testovacími. Na nich sa ladia
@@ -46,6 +58,9 @@ from mhd.referencia import optimum
 
 KOREN = Path(__file__).resolve().parent.parent
 LADENIE_POCET = 4        # dvojíc na skupinu v ladiacej sade
+TAZKE_POCET = 12         # počet ťažkých ladiacich inštancií
+TAZKE_VZORKA = 200       # koľko kandidátov generátora v2 sa skúsi pri posudzovaní obtiažnosti
+TAZKE_MAX_PRIPUSTNYCH = 10  # ťažká = najviac 5 % z TAZKE_VZORKA prípustných
 MAX_NAHRAD = 200         # poistka: koľko nových dvojíc sa skúsi pri náhrade
 
 
@@ -114,6 +129,56 @@ def ladiace(cp, par, seed: int, test: list[Poziadavka]) -> list[Poziadavka]:
     return vysledok
 
 
+def tazke_ladiace(cp, par, seed: int, obsadene_instancie: list[Poziadavka]) -> list[Poziadavka]:
+    """12 riešiteľných dlhých inštancií, na ktorých generátor v2 skoro nikdy nenájde prípustnú trasu."""
+    from mhd.baselines.random_search import PamatV2, nahodny_kandidat_v2
+    from mhd.evaluate import Hodnotitel
+
+    zastavky = obsluhovane_zastavky(cp)
+    rng = random.Random(seed)
+    obsadene = {_bod_kluc(p) for p in obsadene_instancie}
+    body = {b for p in obsadene_instancie for b in (p.start, p.ciel)}
+    pasmo = next(ps for ps in PASMA if ps.prefix == "D")
+    hod = Hodnotitel(cp, par)
+    vysledok = []
+    for pokus in range(20_000):
+        if len(vysledok) >= TAZKE_POCET:
+            break
+        cas = CASY[len(vysledok) % len(CASY)]
+        start, ciel = nahodna_dvojica(cp, zastavky, par, pasmo, rng)
+        if start in body or ciel in body or (start, ciel) in obsadene:
+            continue
+        cislo = len(vysledok) // len(CASY) + 1
+        p = Poziadavka(f"D{cislo:02d}T-{cas.kod}", start, ciel, cas.datum, cas.cas_s)
+        if not riesitelna(cp, p, par):
+            continue
+        r2, pam = random.Random(pokus), PamatV2(cp, p)
+        pripustnych = sum(hod.ohodnot(nahodny_kandidat_v2(cp, p, par, r2, pam), p).pripustny
+                          for _ in range(TAZKE_VZORKA))
+        if pripustnych <= TAZKE_MAX_PRIPUSTNYCH:
+            vysledok.append(p)
+            body |= {start, ciel}
+    if len(vysledok) < TAZKE_POCET:
+        raise RuntimeError(f"našlo sa iba {len(vysledok)} ťažkých inštancií")
+    return vysledok
+
+
+def potvrdzujuce(cp, par, seed: int, ine: list[Poziadavka]) -> list[Poziadavka]:
+    """60 riešiteľných inštancií rovnakej štruktúry ako testovacie, bez spoločných bodov s `ine`.
+
+    Ak by sa nejaký štart alebo cieľ kryl s inou sadou (veľmi nepravdepodobné), skúsi sa
+    ďalší seed.
+    """
+    body = {b for p in ine for b in (p.start, p.ciel)}
+    for posun in range(50):
+        sada, _ = testovacie(cp, par, seed + posun)
+        if not any(b in body for p in sada for b in (p.start, p.ciel)):
+            if posun:
+                print(f"  (seed {seed} sa kryl s inou sadou, použitý {seed + posun})")
+            return sada
+    raise RuntimeError("nenašla sa potvrdzujúca sada bez spoločných bodov")
+
+
 def _vypis(nazov: str, instancie: list[Poziadavka], cesta: str) -> None:
     print(f"Uložených {len(instancie)} {nazov} inštancií do {cesta}")
     print("  skupiny:", dict(Counter(skupina(p.id) for p in instancie)),
@@ -129,10 +194,25 @@ def main() -> int:
     ap.add_argument("--vystup", default=str(KOREN / "data" / "instances.json"))
     ap.add_argument("--ladenie", default=str(KOREN / "data" / "instances_ladenie.json"))
     ap.add_argument("--nepripustne", default=str(KOREN / "data" / "instances_nepripustne.json"))
+    ap.add_argument("--seed-tazke", type=int, default=777)
+    ap.add_argument("--seed-potvrdenie", type=int, default=2027)
+    ap.add_argument("--potvrdenie", default=str(KOREN / "data" / "instances_potvrdenie.json"))
+    ap.add_argument("--iba-potvrdenie", action="store_true",
+                    help="vytvorí iba potvrdzujúcu sadu (ostatné súbory načíta zo súborov)")
+    ap.add_argument("--tazke", default=str(KOREN / "data" / "instances_ladenie_tazke.json"))
     a = ap.parse_args()
 
     cp = CestovnyPoriadok.nacitaj(a.gtfs)
     par = Parametre()
+
+    if a.iba_potvrdenie:
+        from mhd.instances import nacitaj_instancie
+        ine = [p for f in (a.vystup, a.ladenie, a.tazke, a.nepripustne)
+               for p in nacitaj_instancie(f)]
+        potv = potvrdzujuce(cp, par, a.seed_potvrdenie, ine)
+        uloz_instancie(potv, a.potvrdenie, cp, par, seed=a.seed_potvrdenie)
+        _vypis("potvrdzujúcich", potv, a.potvrdenie)
+        return 0
 
     print("Testovacie inštancie (overenie riešiteľnosti cez RAPTOR) …")
     test, nahradene = testovacie(cp, par, a.seed)
@@ -145,6 +225,16 @@ def main() -> int:
     lad = ladiace(cp, par, a.seed_ladenie, test)
     uloz_instancie(lad, a.ladenie, cp, par, seed=a.seed_ladenie)
     _vypis("ladiacich", lad, a.ladenie)
+
+    print("Ťažké ladiace inštancie (generátor v2 nájde prípustnú trasu najviac v 5 % pokusov) …")
+    tazke = tazke_ladiace(cp, par, a.seed_tazke, test + lad)
+    uloz_instancie(tazke, a.tazke, cp, par, seed=a.seed_tazke)
+    _vypis("ťažkých ladiacich", tazke, a.tazke)
+
+    print("Potvrdzujúce inštancie …")
+    potv = potvrdzujuce(cp, par, a.seed_potvrdenie, test + lad + tazke + nahradene)
+    uloz_instancie(potv, a.potvrdenie, cp, par, seed=a.seed_potvrdenie)
+    _vypis("potvrdzujúcich", potv, a.potvrdenie)
     return 0
 
 
