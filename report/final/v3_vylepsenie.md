@@ -47,10 +47,40 @@ Kritérium 5 (aspoň 95 % prípustných behov na riešiteľných D) teraz splnil
 na oboch väčších sadách (100 % na potvrdzujúcej, 95,8 % a 100 % na testovacej).
 Žiadny beh nemá f < f_opt (3 660 behov v3 na každej sade).
 
+## Doplnok ku kritériu 3: prečo ho mediánový test nezachytí
+
+Kritérium 3 ostáva podľa pôvodnej definície **nesplnené**. Mediánový test však
+rozhoduje iba o inštanciách, kde sa mediány líšia. Na väčšine inštancií je medián
+oboch metód 0 %, takže test sa opiera o 5 – 7 inštancií, hoci rozdiel v úspešnosti je
+vidieť: mGA nájde optimum v 85 – 87 % behov, náhodné hľadanie v 63 – 77 %. Preto
+sme doplnkovo porovnali **úspešnosť na inštanciu** (podiel behov s nájdeným optimom)
+proti náhodnému hľadaniu. Nie je to nové kritérium ani náhrada pôvodného.
+
+Tab. Y: Doplnková analýza: úspešnosť metódy proti náhodnému hľadaniu (v3), p_Holm
+cez 4 testy v sade (ILS a mGA × S a D)
+
+| metóda | skupina | úspešnosť / náhodné (obe sady) | testovacia | potvrdzujúca | obe sady spolu |
+|---|---|---|---|---|---|
+| ILS | S | 85,2 % / 70,1 % | 0,023 | 0,031 | 0,0008 |
+| ILS | D | 80,7 % / 70,3 % | 0,037 | 0,16 | 0,028 |
+| mGA | S | 84,6 % / 70,1 % | 0,013 | 0,053 | 0,0008 |
+| mGA | D | 86,2 % / 70,3 % | 0,022 | 0,055 | 0,0013 |
+
+mGA je na oboch sadách spolu významne lepší ako náhodné hľadanie v S aj D. ILS je
+významne lepší v S, v D iba tesne (p_Holm = 0,028 pri spojení sád, 0,16 na samotnej
+potvrdzujúcej sade). Na samotnej potvrdzujúcej sade je mGA tesne nad hranicou
+(p_Holm = 0,053 a 0,055). Obmedzenia tejto analýzy:
+
+- vznikla **po** zistení, že kritérium 3 nevyšlo, preto je doplnková a nie rozhodujúca,
+- spojenie dvoch sád je naše rozhodnutie po výsledkoch, p-hodnoty preto netreba
+  brať ako konfirmačné,
+- náhodné hľadanie používa rovnaký generátor, takže rozdiel je rozdiel medzi
+  metaheuristikou a samotným generátorom.
+
 ## Čo sa nezmenilo
 
 - **Kritérium 3** (významne lepšia ako greedy aj náhodné hľadanie v S a D) ostáva
-  nesplnené. Proti greedy sú ILS aj mGA významne lepšie v S aj D na oboch sadách
+  nesplnené podľa pôvodnej definície (pozri doplnok vyššie). Proti greedy sú ILS aj mGA významne lepšie v S aj D na oboch sadách
   (p_Holm ≤ 0,03). Proti náhodnému hľadaniu rozdiel nepresiahne hladinu: na
   potvrdzujúcej sade p_Holm = 0,083 (S) a 0,055 (D) pre ILS, 0,086 a 0,054 pre mGA. Cez
   všetkých 60 inštancií sú obe významne lepšie (14 / 0, p_Holm = 0,003). Náhodné
@@ -73,6 +103,6 @@ python scripts/run_experiments.py --metody greedy,nahodne,ils,mga --generator v3
     --penalizacia miera --seedy 0-19 --subor-instancii data/instances_potvrdenie.json \
     --referencia results/final/referencia_potvrdenie.csv --parametre config/parametre_final.json \
     --vystup results/final/v3/potvrdenie_v3
-python scripts/porovnaj_v2_v3.py --v2 results/final/v3/potvrdenie_v2/experimenty.csv \
+python scripts/porovnaj_v2_v3.py --v2 results/final/v3/potvrdenie_v2/experimenty.csv --doplnok-v3 results/final/v3/hlavne/experimenty.csv \
     --v3 results/final/v3/potvrdenie_v3/experimenty.csv --vystup results/final/v3/porovnanie_potvrdenie.md
 ```

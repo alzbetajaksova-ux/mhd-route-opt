@@ -99,5 +99,21 @@ Kritérium 3: významne lepšia ako greedy aj náhodné (v3) v S a D (Holm cez 6
 | mGA | 4. σ f na D < 19 min | 1,0 min (náhodné 1,4) | áno |
 | mGA | 5. riešiteľné D prípustné ≥ 95 % | 100,0 % | áno |
 
+## 5. Doplnková analýza k bodu 3 (nie je to kritérium, iba vysvetlenie)
+
+Mediánový test v bode 3 rozhoduje iba o inštanciách, kde sa mediány metód líšia; na väčšine
+inštancií je medián oboch metód 0 %. Doplnok porovnáva **úspešnosť na inštanciu** (podiel behov, ktoré našli optimum) proti náhodnému hľadaniu (v3), párový Wilcoxon. p bez korekcie a p_Holm cez 4 testy (ILS a mGA × S a D) v danej sade.
+
+| sada | metóda | skupina | úspešnosť metódy / náhodné | lepšia / horšia | p | p_Holm |
+|---|---|---|---|---|---|---|
+| táto sada | ILS | S | 83,1 % / 69,2 % | 9 / 0 | 0,0077 | 0,031 |
+| táto sada | ILS | D | 77,2 % / 63,1 % | 6 / 2 | 0,16 | 0,16 |
+| táto sada | mGA | S | 81,9 % / 69,2 % | 7 / 0 | 0,018 | 0,053 |
+| táto sada | mGA | D | 85,3 % / 63,1 % | 6 / 0 | 0,027 | 0,055 |
+| obe sady spolu | ILS | S | 85,2 % / 70,1 % | 19 / 2 | 0,00021 | 0,00078 |
+| obe sady spolu | ILS | D | 80,7 % / 70,3 % | 14 / 3 | 0,028 | 0,028 |
+| obe sady spolu | mGA | S | 84,6 % / 70,1 % | 18 / 0 | 0,0002 | 0,00078 |
+| obe sady spolu | mGA | D | 86,2 % / 70,3 % | 15 / 0 | 0,00064 | 0,0013 |
+
 Kontrola f ≥ f_opt (v2): v poriadku (6060 behov).
 Kontrola f ≥ f_opt (v3): v poriadku (3660 behov).

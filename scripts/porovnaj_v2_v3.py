@@ -106,6 +106,8 @@ def main() -> int:
     ap.add_argument("--v2", required=True)
     ap.add_argument("--v3", required=True)
     ap.add_argument("--nazov", default="")
+    ap.add_argument("--doplnok-v3", default="",
+                    help="ďalší experimenty.csv (v3) – doplnková analýza sa spočíta aj cez obe sady")
     ap.add_argument("--vystup", required=True)
     a = ap.parse_args()
 
@@ -185,6 +187,36 @@ def main() -> int:
                f"| {MENA[m]} | 3. významne lepšia ako greedy aj náhodné v S a D | {'; '.join(k3)} | {'áno' if ok3 else 'nie'} |",
                f"| {MENA[m]} | 4. σ f na D < 19 min | {cislo(sig)} min (náhodné {cislo(nah)}) | {'áno' if sig < 19 else 'nie'} |",
                f"| {MENA[m]} | 5. riešiteľné D prípustné ≥ 95 % | {pct(pd_)} | {'áno' if pd_ >= 0.95 else 'nie'} |"]
+    md.append("")
+
+    # 5. doplnková analýza
+    md += ["## 5. Doplnková analýza k bodu 3 (nie je to kritérium, iba vysvetlenie)", "",
+           "Mediánový test v bode 3 rozhoduje iba o inštanciách, kde sa mediány metód líšia; na väčšine",
+           "inštancií je medián oboch metód 0 %. Doplnok porovnáva **úspešnosť na inštanciu** (podiel behov, "
+           "ktoré našli optimum) proti náhodnému hľadaniu (v3), párový Wilcoxon. p bez korekcie a p_Holm "
+           "cez 4 testy (ILS a mGA × S a D) v danej sade.", ""]
+    sady = [("táto sada", d3)]
+    if a.doplnok_v3:
+        d_b = nacitaj(a.doplnok_v3)
+        spolu = pd.concat([d3.assign(instancia="A" + d3.instancia), d_b.assign(instancia="B" + d_b.instancia)])
+        sady.append(("obe sady spolu", spolu))
+    md += ["| sada | metóda | skupina | úspešnosť metódy / náhodné | lepšia / horšia | p | p_Holm |",
+           "|---|---|---|---|---|---|---|"]
+    for nazov, x in sady:
+        riadky = []
+        for m in ["ils", "mga"]:
+            for sk in ["S", "D"]:
+                y = x[x.skupina == sk]
+                u = lambda met: y[y.metoda == met].groupby("instancia").uspech.mean()
+                s_ = pd.concat([u(m), u("nahodne")], axis=1, keys=["a", "b"]).dropna()
+                r = s_.a - s_.b
+                l, h = int((r > 1e-9).sum()), int((r < -1e-9).sum())
+                pv = 1.0 if l + h == 0 else float(wilcoxon(s_.a, s_.b, zero_method="wilcox").pvalue)
+                riadky.append((m, sk, s_.a.mean(), s_.b.mean(), l, h, pv))
+        ph = holm([r_[6] for r_ in riadky])
+        for r_, p_h in zip(riadky, ph):
+            md.append(f"| {nazov} | {MENA[r_[0]]} | {r_[1]} | {pct(r_[2])} / {pct(r_[3])} | {r_[4]} / {r_[5]} | "
+                      f"{p_txt(r_[6])} | {p_txt(p_h)} |")
     md.append("")
 
     # kontrola f >= f_opt
