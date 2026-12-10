@@ -14,7 +14,7 @@ Výsledky platia za týchto podmienok:
   nepredbehne skorší spoj. Ak by to neplatilo, referencia by mohla byť o niečo horšia
   ako skutočné optimum. Kontrolujeme to tak, že žiadna metóda nesmie nájsť f menšie ako
   f_opt. V 3. fáze to platilo vo všetkých 3 660 behoch a kontrola beží aj vo finálnom
-  experimente [C: potvrdiť číslom z results/final/].
+  experimente, kde platilo vo všetkých 18 240 behoch (`results/final/`).
 - **Jedno mesto a 60 inštancií.** Všetky inštancie sú z Bratislavy, v dvoch dňoch a
   troch časoch odchodu. Na iné mesto s inou hustotou siete sa závery nemusia preniesť.
   Pri 60 inštanciách (18 – 24 v skupine) štatistické testy odhalia iba výraznejšie

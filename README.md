@@ -17,7 +17,13 @@ inštancie sú riešiteľné, pokuta podľa miery porušenia vedie hľadanie k p
 a operátory v2 aj nový generátor tvoria iba dekódovateľné trasy (pozri
 [Postup od čistého klonu](#postup-od-čistého-klonu) a `STAV.md`).
 
-## Prehľad pre hodnotenie (odovzdávky 2 a 3)
+## Prehľad pre hodnotenie (odovzdávky 2 – 4)
+
+**Finálna odovzdávka (4. fáza):** správa `Zadanie2_Finalna_odovzdavka.pdf` (20 strán:
+kapitoly 1 – 10 a príloha s návodom; zdroj `Zadanie2_Finalna_odovzdavka.docx`, zloží ho
+`python scripts/zloz_dokument.py --final` z dokumentu odovzdávky 3 a textov
+`report/final/*.md`, PDF sa uloží z Wordu) a tento repozitár ako zip. Všetky čísla
+v kapitolách 6 a 7 sú z `results/final/`.
 
 **Obsah odovzdávky 3:** report `Zadanie2_Odovzdavka3_Report.pdf` (3 strany: použité
 metódy, tabuľka výsledkov, diskusia; zdroj `report/report3.md`, zloží ho
@@ -54,11 +60,14 @@ Odovzdávací zip: `git archive --format=zip -o ../mhd-route-opt.zip HEAD`.
 | vlastné prístupy: ILS a memetický GA | `src/mhd/metody/ils.py`, `mga.py`, `pomocne.py` (kľúče `ils`, `mga`) | kap. 4.1, 4.2 | `tests/test_ils.py`, `tests/test_mga.py` – zhoda s úplným prehľadávaním na testovacej sieti |
 | ladenie parametrov na 12 ladiacich inštanciách | `scripts/ladenie.py`, `results/ladenie_ils.md`, `results/ladenie_mga.md`, `config/parametre_final.json` | kap. 4.1, 4.2, 5 | `python scripts/ladenie.py --metoda mga --procesy 6` |
 | pravidlá férového porovnania | – | kap. 5 | rozpočet 1 000 vyhodnotení cez `Rozpocet`, ladenie oddelené od testu, RAPTOR iba na meranie |
+| finálny experiment: hlavné porovnanie 6 metód (60 inštancií × 20 seedov), ablácia, citlivosť na rozpočet a α | `scripts/run_final.py`, `scripts/run_experiments.py`, `results/final/<časť>/` | kap. 6 | `python scripts/run_final.py --procesy 6` (~1 – 1,5 h); súhrn `results/final/summary.md` |
+| výsledky v tabuľkách a grafoch, štatistické testy | `results/final/summary.md`, `odchylka_box.png`, `konvergencia.png`, `ablacia.png`, `citlivost_rozpocet.png`, `citlivost_alfa.png` | kap. 6 | Friedmanov test, Wilcoxon s Holmovou korekciou, 5 kritérií vhodnosti; `tests/test_experiment_v4.py` |
+| interpretácia rozdielov medzi metódami | – | kap. 7 | každé tvrdenie má číslo z `results/final/` |
 
 **Rýchla kontrola (asi 5 minút):** po inštalácii (nižšie) spustite
 
 ```bash
-pytest                              # 514 passed
+pytest                              # 525 passed
 python scripts/check_model.py       # 90 liniek, 1 375 zastávok, 35 932 spojov; jedna ohodnotená trasa
 python scripts/demo_examples.py     # 5 trás vrátane neprípustnej (O1) a nedekódovateľnej (O2)
 python scripts/run_baselines.py --seedy 2 --rozpocet 200 --vystup results/skuska   # rýchla skúška baseline
@@ -89,7 +98,7 @@ rovnaké, líšia sa iba namerané časy.
    príkaz ich vytvorí rovnaké.
 4. **Presné optimá:** `python scripts/run_referencia.py --vystup results/final` (~30 s);
    pre ladiace inštancie a pre α pozri príklady v hlavičke `scripts/run_referencia.py`.
-5. **Testy:** `pytest` (~3 min, 514 testov; testy na reálnych dátach sa bez `data/gtfs/`
+5. **Testy:** `pytest` (~3 min, 525 testov; testy na reálnych dátach sa bez `data/gtfs/`
    preskočia).
 6. **Operátory pred / po:** `python scripts/statistika_operatorov.py` (~30 s) →
    `results/final/operatory.md`.
@@ -97,6 +106,22 @@ rovnaké, líšia sa iba namerané časy.
    a `python scripts/ladenie.py --metoda ils --procesy 6` (~20 min). Výsledky sú
    v `results/ladenie_<metoda>.md` a víťazné parametre v `config/parametre_final.json`.
    Rýchla skúška: `python scripts/skuska_metod.py --metody greedy,ils,mga`.
+8. **Finálny experiment (kap. 6):** `python scripts/run_final.py --procesy 6` spustí jedným
+   príkazom všetky štyri časti (spolu 18 240 behov; na 10 procesoch trval 75 min):
+   - `hlavne` – greedy, náhodné (generátor v2), ILS, mGA, IV-R a GA verzie 3; 60 inštancií,
+     20 seedov, 1 000 vyhodnotení, pokuta podľa miery,
+   - `ablacia` – ILS a mGA s operátormi v1 / v2 × pokutou pocet / miera; 42 inštancií S a D,
+     10 seedov,
+   - `rozpocet` – náhodné, ILS, mGA pri 250 / 1 000 / 4 000 vyhodnoteniach; S a D, 10 seedov,
+   - `alfa` – greedy, ILS, mGA pre α ∈ {0, 3, 5, 10}; 60 inštancií, 10 seedov, referencia
+     `results/final/referencia_alfa*.csv`.
+
+   Výsledky sú v `results/final/<časť>/` (`experimenty.csv`, `konvergencia.csv`,
+   `experimenty_summary.md`, `konfiguracia.json`, grafy), súhrn a grafy v
+   `results/final/summary.md`. Výber častí: `--casti hlavne,alfa`; počet seedov
+   `--behy 20 --behy-doplnkove 10`; iba súhrn z hotových CSV: `--iba-suhrn`. Každá časť
+   skončí s chybou, ak niektorý beh nájde f < f_opt. Opakovaný beh dá rovnaké čísla (líšia
+   sa iba časy); overené na vzorke 33 behov.
 
 ## Inštalácia
 
@@ -149,7 +174,9 @@ Obsahuje aj `matplotlib` pre graf `results/baselines_box.png`; bez neho
 | `python scripts/bench_eval.py` | meranie: načítanie GTFS, čas `ohodnot` na 10 000 náhodných kandidátoch, podiel prípustných, operátory okolia | `results/bench.md` | ~15 s |
 | `python scripts/run_experiments.py` | experiment 3. fázy: greedy, náhodné, IV-R a GA na 60 inštanciách, náhodné metódy 20 behov, rozpočet 1 000; odchýlka od optima z `results/referencia.csv` | `results/experimenty.csv`, `results/konvergencia.csv`, `results/experimenty_summary.md`, `results/konvergencia.png`, `results/odchylka_box.png` | ~15 min (s `--procesy 4` ~6 – 8 min) |
 | `python scripts/ladenie.py --metoda ils` (alebo `mga`) | ladenie mriežkou na 12 ladiacich inštanciách × 5 seedov, rozpočet 1 000, pokuta miera (μ = 100); poradie podľa mediánu Δ, porovnanie s greedy a náhodným hľadaním (generátor v2). `--mriezka '{...}'`, `--pevne '{...}'`, `--mu`, `--seedy`, `--procesy`, `--iba-suhrn` | `results/ladenie_<m>_behy.csv`, `results/ladenie_<m>.csv`, `results/ladenie_<m>.md`, `config/parametre_final.json` | ils ~20 min, mga ~3 min (`--procesy 6`) |
+| `python scripts/run_final.py --procesy 6` | finálny experiment 4. fázy: hlavné porovnanie, ablácia, citlivosť na rozpočet a α (volá `run_experiments.py`) | `results/final/<časť>/`, `results/final/summary.md`, `results/final/*.png` | ~1 – 1,5 h |
 | `python scripts/skuska_metod.py` | rýchla kontrola metód cez spoločné rozhranie (3 inštancie × 3 seedy) a kontraktu (rozpočet, história, zhoda adaptéra s náhodným hľadaním) | – (iba výpis) | ~5 s |
+| `python scripts/zloz_dokument.py --final` | zloží finálnu správu: z dokumentu odovzdávky 3 vezme kap. 1 – 3 s úpravami (`report/final/kap1_3_upravy.md`), pridá kap. 4 – 10 a prílohu z `report/final/*.md` s grafmi z `results/final/` | `Zadanie2_Finalna_odovzdavka.docx` (PDF z Wordu) | ~1 s |
 | `python scripts/zloz_dokument.py` | vloží kapitolu 6 z `report/kap6.md` do Word dokumentu (pri opakovanom spustení ju nahradí); PDF sa uloží z Wordu | `Zadanie2_Odovzdavka3_Prve_vysledky.docx` | ~1 s |
 
 Užitočné prepínače `run_baselines.py`: `--seedy 2 --rozpocet 200` (rýchla skúška),
@@ -158,7 +185,12 @@ Užitočné prepínače `run_baselines.py`: `--seedy 2 --rozpocet 200` (rýchla 
 `--instancie K01-ut0730,D01-ut0730` (výber inštancií), `--procesy 4` (paralelne),
 `--iba-suhrn`, `--vystup DIR`. Ak `results/referencia.csv` ešte nie je, odchýlka sa
 počíta od najlepšieho známeho riešenia; ak prípustný beh nájde f < f_opt, skript skončí
-s chybou.
+s chybou. Prepínače 4. fázy (bez nich sa skript správa ako v 3. fáze): `--penalizacia
+pocet|miera`, `--mu`, `--alfa`, `--operatory v1|v2` (ILS a mGA), `--generator v1|v2`
+(náhodné hľadanie), `--parametre config/parametre_final.json`, `--seedy 0-9`,
+`--skupiny S,D`, `--nadpis`. Súhrn obsahuje aj Friedmanov test, Wilcoxon s Holmovou
+korekciou a päť kritérií vhodnosti; podiel prípustných sa počíta iba na riešiteľných
+inštanciách.
 `make_instances.py` má `--seed`. Všetky skripty majú pevný seed, takže
 opakované spustenie dá rovnaké výsledky (okrem nameraných časov behu).
 
@@ -297,7 +329,7 @@ src/mhd/
                          ILS (ils.py), memetický GA (mga.py), pomocne.py (B, 4. fáza)
   referencia.py          presné optimum – RAPTOR                (C)
 scripts/                 check_model, make_instances, run_baselines, demo_examples, bench_eval,
-                         run_referencia, run_experiments, skuska_metod, zloz_dokument, ladenie
+                         run_referencia, run_experiments, run_final, skuska_metod, zloz_dokument, ladenie
 config/parametre_final.json  vyladené parametre ILS a mGA (scripts/ladenie.py)
 tests/                   pytest; tests/data/toy_gtfs/ = malá testovacia sieť
 results/                 výsledky behov

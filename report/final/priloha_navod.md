@@ -32,4 +32,7 @@ vždy rovnaké výsledky, líšia sa iba namerané časy.
 6. **Operátory pred / po.** `python scripts/statistika_operatorov.py` vytvorí
    `results/final/operatory.md`.
 
-7. **Finálny experiment.** [C: jeden príkaz z README]
+7. **Finálny experiment.** `python scripts/run_final.py --procesy 6` spustí hlavné
+   porovnanie, abláciu a citlivosť na rozpočet a α (asi 1 – 1,5 h) a vytvorí
+   `results/final/summary.md` a grafy. `python scripts/run_final.py --iba-suhrn` prepočíta
+   iba súhrn a grafy z hotových CSV.
