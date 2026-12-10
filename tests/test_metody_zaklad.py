@@ -174,7 +174,7 @@ def test_rozpocet_zapocita_aj_vyhodnotenie_s_chybou(cp, hod):
 
 # ------------------------------------------------------------ register a adaptéry
 def test_register_metod():
-    assert set(METODY) == {"greedy", "nahodne", "ivr", "ga"}
+    assert set(METODY) == {"greedy", "nahodne", "ivr", "ga", "ils", "mga"}  # ils, mga: 4. fáza (B)
     for nazov, f in METODY.items():
         params = list(inspect.signature(f).parameters.values())
         assert [x.name for x in params[:6]] == \

@@ -51,11 +51,14 @@ Odovzdávací zip: `git archive --format=zip -o ../mhd-route-opt.zip HEAD`.
 | pokuta podľa miery porušenia | `src/mhd/evaluate.py`, `Parametre(penalizacia="miera", mu=100)` | kap. 1 | `tests/test_pokuta.py` |
 | operátory a generátor iba s dekódovateľnými úsekmi | `src/mhd/neighborhood.py` (`OPERATORY_V2`), `random_search.py` (`nahodny_kandidat_v2`) | kap. 4.3 | `python scripts/statistika_operatorov.py` → `results/final/operatory.md` |
 | presná referencia pre nové inštancie a každé α | `results/final/referencia*.csv` | kap. 4.3 | `python scripts/run_referencia.py --alfa 0 --vystup results/final --subor referencia_alfa0.csv` |
+| vlastné prístupy: ILS a memetický GA | `src/mhd/metody/ils.py`, `mga.py`, `pomocne.py` (kľúče `ils`, `mga`) | kap. 4.1, 4.2 | `tests/test_ils.py`, `tests/test_mga.py` – zhoda s úplným prehľadávaním na testovacej sieti |
+| ladenie parametrov na 12 ladiacich inštanciách | `scripts/ladenie.py`, `results/ladenie_ils.md`, `results/ladenie_mga.md`, `config/parametre_final.json` | kap. 4.1, 4.2, 5 | `python scripts/ladenie.py --metoda mga --procesy 6` |
+| pravidlá férového porovnania | – | kap. 5 | rozpočet 1 000 vyhodnotení cez `Rozpocet`, ladenie oddelené od testu, RAPTOR iba na meranie |
 
 **Rýchla kontrola (asi 5 minút):** po inštalácii (nižšie) spustite
 
 ```bash
-pytest                              # 397 passed
+pytest                              # 514 passed
 python scripts/check_model.py       # 90 liniek, 1 375 zastávok, 35 932 spojov; jedna ohodnotená trasa
 python scripts/demo_examples.py     # 5 trás vrátane neprípustnej (O1) a nedekódovateľnej (O2)
 python scripts/run_baselines.py --seedy 2 --rozpocet 200 --vystup results/skuska   # rýchla skúška baseline
@@ -86,10 +89,14 @@ rovnaké, líšia sa iba namerané časy.
    príkaz ich vytvorí rovnaké.
 4. **Presné optimá:** `python scripts/run_referencia.py --vystup results/final` (~30 s);
    pre ladiace inštancie a pre α pozri príklady v hlavičke `scripts/run_referencia.py`.
-5. **Testy:** `pytest` (~30 s, 397 testov; testy na reálnych dátach sa bez `data/gtfs/`
+5. **Testy:** `pytest` (~3 min, 514 testov; testy na reálnych dátach sa bez `data/gtfs/`
    preskočia).
 6. **Operátory pred / po:** `python scripts/statistika_operatorov.py` (~30 s) →
    `results/final/operatory.md`.
+7. **Ladenie ILS a mGA:** `python scripts/ladenie.py --metoda mga --procesy 6` (~3 min)
+   a `python scripts/ladenie.py --metoda ils --procesy 6` (~20 min). Výsledky sú
+   v `results/ladenie_<metoda>.md` a víťazné parametre v `config/parametre_final.json`.
+   Rýchla skúška: `python scripts/skuska_metod.py --metody greedy,ils,mga`.
 
 ## Inštalácia
 
@@ -141,6 +148,7 @@ Obsahuje aj `matplotlib` pre graf `results/baselines_box.png`; bez neho
 | `python scripts/demo_examples.py` | 5 overených trás na reálnych dátach (ut 24. 11. 2026, 7:30) | `results/demo_examples.md` | ~1 s |
 | `python scripts/bench_eval.py` | meranie: načítanie GTFS, čas `ohodnot` na 10 000 náhodných kandidátoch, podiel prípustných, operátory okolia | `results/bench.md` | ~15 s |
 | `python scripts/run_experiments.py` | experiment 3. fázy: greedy, náhodné, IV-R a GA na 60 inštanciách, náhodné metódy 20 behov, rozpočet 1 000; odchýlka od optima z `results/referencia.csv` | `results/experimenty.csv`, `results/konvergencia.csv`, `results/experimenty_summary.md`, `results/konvergencia.png`, `results/odchylka_box.png` | ~15 min (s `--procesy 4` ~6 – 8 min) |
+| `python scripts/ladenie.py --metoda ils` (alebo `mga`) | ladenie mriežkou na 12 ladiacich inštanciách × 5 seedov, rozpočet 1 000, pokuta miera (μ = 100); poradie podľa mediánu Δ, porovnanie s greedy a náhodným hľadaním (generátor v2). `--mriezka '{...}'`, `--pevne '{...}'`, `--mu`, `--seedy`, `--procesy`, `--iba-suhrn` | `results/ladenie_<m>_behy.csv`, `results/ladenie_<m>.csv`, `results/ladenie_<m>.md`, `config/parametre_final.json` | ils ~20 min, mga ~3 min (`--procesy 6`) |
 | `python scripts/skuska_metod.py` | rýchla kontrola metód cez spoločné rozhranie (3 inštancie × 3 seedy) a kontraktu (rozpočet, história, zhoda adaptéra s náhodným hľadaním) | – (iba výpis) | ~5 s |
 | `python scripts/zloz_dokument.py` | vloží kapitolu 6 z `report/kap6.md` do Word dokumentu (pri opakovanom spustení ju nahradí); PDF sa uloží z Wordu | `Zadanie2_Odovzdavka3_Prve_vysledky.docx` | ~1 s |
 
@@ -285,10 +293,12 @@ src/mhd/
     random_search.py     nahodny_kandidat, nahodne_hladanie     (B)
     greedy.py            greedy                                 (B)
   neighborhood.py        operátory okolia                       (C)
-  metody/                spoločné rozhranie (zaklad.py), IV-R (ivr.py) (A), GA (ga.py) (B)
+  metody/                spoločné rozhranie (zaklad.py), IV-R (ivr.py) (A), GA (ga.py) (B),
+                         ILS (ils.py), memetický GA (mga.py), pomocne.py (B, 4. fáza)
   referencia.py          presné optimum – RAPTOR                (C)
 scripts/                 check_model, make_instances, run_baselines, demo_examples, bench_eval,
-                         run_referencia, run_experiments, skuska_metod, zloz_dokument
+                         run_referencia, run_experiments, skuska_metod, zloz_dokument, ladenie
+config/parametre_final.json  vyladené parametre ILS a mGA (scripts/ladenie.py)
 tests/                   pytest; tests/data/toy_gtfs/ = malá testovacia sieť
 results/                 výsledky behov
 report/                  texty kapitol (kap6.md = kapitola 6 dokumentu)
