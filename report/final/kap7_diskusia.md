@@ -60,8 +60,8 @@ tam vedie električkou a autobusom s jedným prestupom. Večer premávajú spoje
 takže väčšina trás, ktoré tvorí generátor aj operátory, končí mimo 800 m od cieľa.
 Z takej trasy sa jedným krokom nedá dostať do prípustnej oblasti. Ďalších 5 behov ILS
 na D05-ut0730 skončí s príchodom po t₀ + 3 h. Väčší rozpočet pomáha: pri 4 000
-vyhodnoteniach nájde mGA na D prípustnú trasu v 99,4 % behov. Presne tieto zlyhania sme
-neskôr opravili generátorom v3 (nižšie).
+vyhodnoteniach nájde mGA na D prípustnú trasu v 99,4 % behov. Tieto zlyhania sme
+neskôr z veľkej časti opravili generátorom v3 (nižšie).
 
 **Kedy sa ktorá metóda oplatí.**
 

@@ -187,7 +187,10 @@ Tab. X: Dlhé trasy (D): prípustné behy a úspešnosť (nájdené optimum), v2
 | | mGA | 96,1 % → 100 % | 85,8 % → 87,2 % |
 
 - **Prípustné behy.** Na potvrdzujúcej sade nájdu všetky tri metódy prípustnú trasu v 100 %
-  behov na dlhých trasách. Zlyhania na D01-so2200 zmizli (mGA 3 z 10 → 10 z 10 behov).
+  behov na dlhých trasách. Na testovacej sade ostalo jediné zlyhanie: ILS na D01-so2200
+  (15 z 20 behov). Náhodné hľadanie a mGA majú na tej istej inštancii 100 % prípustných
+  behov (predtým mGA 14 z 20 neprípustných). Čo ILS na tejto inštancii robí zle, sme
+  nepreskúmali.
 - **Úspešnosť.** Podiel behov, ktoré našli optimum, vzrástol pri ILS o 10 – 42 percentuálnych
   bodov a pri mGA o 1 – 20 bodov, podľa sady.
 - **Čas.** mGA trvá 1,0 → 1,5 s a náhodné hľadanie 0,7 → 1,2 s na beh (testovacia sada),
