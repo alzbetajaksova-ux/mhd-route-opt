@@ -20,7 +20,6 @@ optimum každej inštancie počíta algoritmus RAPTOR; používame ho iba na mer
 | **krátka správa (2 strany)** | `dokumentacia/Zadanie2_Finalny_report.pdf` |
 | **úplná dokumentácia (23 strán)** | `dokumentacia/Zadanie2_Finalna_odovzdavka.pdf` |
 | **prehľad pre prezentáciu** (najjednoduchšia cesta) | priečinok `notebooky/`, pozri nižšie |
-| poznámky k snímkam A, B, C | `prezentacia/` |
 | kód modelu a metód | `src/mhd/` |
 | všetky výsledky (CSV, tabuľky, grafy) | `results/` |
 | testy | `tests/` |
@@ -50,8 +49,7 @@ Všetky majú uložené výstupy, takže sa dajú čítať bez spúšťania.
 ```
 README.md
 notebooky/        4 notebooky s výsledkami a ukážkami (pozri vyššie)
-dokumentacia/     správa (2 strany), úplná dokumentácia (23 strán), zdroje textov a šablóna
-prezentacia/      poznámky k snímkam A, B, C
+dokumentacia/     správa (2 strany) a úplná dokumentácia (23 strán), Word aj PDF
 src/mhd/          kód
   model.py, params.py, geo.py, spatial.py, gtfs.py, evaluate.py   model, dekóder, f a g
   instances.py                                                    generovanie inštancií
@@ -66,7 +64,8 @@ tests/            testy, tests/data/toy_gtfs = malá testovacia sieť
 data/             gtfs/ (cestovný poriadok), instances*.json (5 sád inštancií)
 config/           parametre_final.json (vyladené parametre ILS a mGA)
 results/          faza2/, faza3/, final/ (výsledky podľa fáz)
-docs/interne/     plán 4. fázy (iba v gite, nie v zipe)
+docs/interne/     len pre tím (v zipe nie je): plán 4. fázy, poznámky k snímkam (prezentacia/),
+                  zdrojové texty dokumentácie (zdroje_dokumentacie/)
 ```
 
 ## Inštalácia
@@ -114,10 +113,6 @@ Spúšťajú sa z koreňa. Pri rovnakom seede dajú vždy rovnaké výsledky (l�
 | `python scripts/run_final.py --procesy 6` | **finálny experiment**: hlavné porovnanie, ablácia, citlivosť na rozpočet a α (18 240 behov) | `results/final/<časť>/`, `summary.md`, grafy | ~1 – 1,5 h |
 | `python scripts/porovnanie_v3.py --procesy 6` | generátor v2 a v3 a pokuty na ťažkých ladiacich inštanciách | `results/final/v3/ladenie_tazke.*` | ~10 min |
 | `python scripts/porovnaj_v2_v3.py --v2 … --v3 …` | porovnanie dvoch experimentov (v2 a v3): kvalita, Wilcoxon s Holmom, kritériá, doplnok | `results/final/v3/porovnanie_*.md` | ~2 s |
-| `python scripts/zloz_dokument.py` | zloží úplnú dokumentáciu (Word) z `dokumentacia/zdroje/` | `dokumentacia/*.docx` | ~2 s |
-| `python scripts/zloz_report.py` | zloží 2-stranový report (Word) | `dokumentacia/*.docx` | ~1 s |
-
-PDF sa po zložení uloží z Wordu (Súbor → Uložiť ako → PDF).
 
 **Rýchla kontrola (asi 5 minút):**
 
