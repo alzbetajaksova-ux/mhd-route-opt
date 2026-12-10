@@ -150,8 +150,8 @@ def spusti(
     rng = random.Random(seed)
     cp = CestovnyPoriadokPamat(cp)  # rovnaké odpovede, iba bez opakovaných dotazov
     operatory = pomocne.sada_operatorov(nast["operatory"])
-    gen, pamat = pomocne.generator(nast["operatory"], cp, p)
-    dostavanie = nast["perturbacia"] == "dostavanie" and nast["operatory"] == "v2"
+    gen, pamat = pomocne.generator(nast["operatory"], cp, p, par)
+    dostavanie = nast["perturbacia"] == "dostavanie" and nast["operatory"] in ("v2", "v3")
     info: dict = {
         "start": "greedy", "perturbacie": 0, "kroky": 0, "zlepsujuce_kroky": 0,
         "horsie_prijate": 0, "prazdne_okolia": 0,

@@ -141,7 +141,7 @@ def suhrn(riadky: list[dict], alfa: float = 5.0, instancie: str = "instances.jso
     po_sk = defaultdict(list)
     for r in riadky:
         po_sk[r["skupina"]].append(r)
-    md += [tab(po_sk[s], s) for s in SKUPINY] + [tab(riadky, "spolu"), ""]
+    md += [tab(po_sk[s], s) for s in SKUPINY if po_sk[s]] + [tab(riadky, "spolu"), ""]
     md += ["## Podľa skupiny a času odchodu", "", hlav, "|" + "---|" * 10]
     for s in SKUPINY:
         for c in CASY:

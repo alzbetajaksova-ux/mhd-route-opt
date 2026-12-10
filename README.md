@@ -67,7 +67,7 @@ Odovzdávací zip: `git archive --format=zip -o ../mhd-route-opt.zip HEAD`.
 **Rýchla kontrola (asi 5 minút):** po inštalácii (nižšie) spustite
 
 ```bash
-pytest                              # 525 passed
+pytest                              # 641 passed
 python scripts/check_model.py       # 90 liniek, 1 375 zastávok, 35 932 spojov; jedna ohodnotená trasa
 python scripts/demo_examples.py     # 5 trás vrátane neprípustnej (O1) a nedekódovateľnej (O2)
 python scripts/run_baselines.py --seedy 2 --rozpocet 200 --vystup results/skuska   # rýchla skúška baseline
@@ -98,7 +98,7 @@ rovnaké, líšia sa iba namerané časy.
    príkaz ich vytvorí rovnaké.
 4. **Presné optimá:** `python scripts/run_referencia.py --vystup results/final` (~30 s);
    pre ladiace inštancie a pre α pozri príklady v hlavičke `scripts/run_referencia.py`.
-5. **Testy:** `pytest` (~3 min, 525 testov; testy na reálnych dátach sa bez `data/gtfs/`
+5. **Testy:** `pytest` (~3 min, 641 testov; testy na reálnych dátach sa bez `data/gtfs/`
    preskočia).
 6. **Operátory pred / po:** `python scripts/statistika_operatorov.py` (~30 s) →
    `results/final/operatory.md`.
@@ -157,6 +157,10 @@ Obsahuje aj `matplotlib` pre graf `results/baselines_box.png`; bez neho
   s pôvodnou sadou (je v histórii gitu).
 - `data/instances_ladenie.json` – 12 ladiacich inštancií (4 K, 4 S, 4 D, seed 4242), na
   ladenie parametrov metód; s testovacími nemajú spoločný štart ani cieľ.
+- `data/instances_ladenie_tazke.json` – 12 ťažkých dlhých inštancií (seed 777) na ladenie
+  generátora v3 a pokuty; vybrané podľa obtiažnosti generátora v2.
+- `data/instances_potvrdenie.json` – 60 nových inštancií (seed 2027) na potvrdenie, že
+  zlepšenie generátora v3 nie je prispôsobené testovacej sade. Nepoužívajú sa na ladenie.
 - `data/instances_nepripustne.json` – D04-so2200, ktorá prípustnú trasu nemá; testy
   overujú, že ju metódy ohlásia ako neprípustnú a nespadnú.
 
@@ -168,6 +172,8 @@ Obsahuje aj `matplotlib` pre graf `results/baselines_box.png`; bez neho
 | `python scripts/check_model.py` | načíta GTFS, ohodnotí jednu ručnú trasu, zmeria vyhodnotenie | `data/cache/*.pkl` | ~5 s prvýkrát |
 | `python scripts/make_instances.py` | 60 testovacích (seed 42), 12 ladiacich (seed 4242) a neriešiteľná inštancia; prijme iba inštanciu, ktorej RAPTOR nájde prípustnú trasu | `data/instances.json`, `data/instances_ladenie.json`, `data/instances_nepripustne.json` | ~30 s |
 | `python scripts/run_referencia.py` | presné optimum (RAPTOR) pre všetky inštancie; overí, že dekóder ohodnotí optimálnu trasu presne na f_opt. `--instancie`, `--alfa`, `--subor`, `--vystup` | `results/referencia.csv`, `results/referencia_summary.md` (4. fáza: `results/final/referencia*.csv`) | ~30 s |
+| `python scripts/porovnanie_v3.py` | generátor v2 vs. v3 a pokuty (pocet, miera, miera_log) na ťažkých ladiacich inštanciách | `results/final/v3/ladenie_tazke.{csv,md}` | ~10 min (`--procesy 6`) |
+| `python scripts/porovnaj_v2_v3.py --v2 … --v3 …` | porovnanie dvoch experimentov (v2 a v3): kvalita, Wilcoxon + Holm, kritériá | `results/final/v3/porovnanie_*.md` | ~2 s |
 | `python scripts/statistika_operatorov.py` | operátory v1 vs. v2 a generátor v1 vs. v2 na rovnakej vzorke (podiel None, nedekódovateľných, O1, prípustných) | `results/final/operatory.md`, `results/final/operatory.csv` | ~30 s |
 | `python scripts/run_baselines.py` | greedy + náhodné hľadanie (seedy 0–9, rozpočet 1 000) na všetkých inštanciách | `results/baselines.csv`, `results/baselines_summary.md`, `results/baselines_box.png` | ~2–3 min |
 | `python scripts/demo_examples.py` | 5 overených trás na reálnych dátach (ut 24. 11. 2026, 7:30) | `results/demo_examples.md` | ~1 s |

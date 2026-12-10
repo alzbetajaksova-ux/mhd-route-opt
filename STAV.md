@@ -7,6 +7,26 @@ Aktualizuje každý člen pri svojom pull requeste.
 Plán: `docs/interne/MPO Zadanie 2 – návrh 4. fázy (finálna odovzdávka a obhajoba).pdf`.
 Poradie: A → B → C, každý stavia na `main`.
 
+## Vylepšenie v3 (A, dodatočné) – generátor s orezávaním podľa dosiahnuteľnosti ✅ lokálne
+
+Vetva `feat/generator-v3` (nezlúčená, čaká na dohodu tímu, či ide do finálnej správy).
+Podrobný text: `report/final/v3_vylepsenie.md`; výsledky: `results/final/v3/`.
+
+- **Kód:** `src/mhd/dosah.py` (dosiahnuteľnosť cieľa podľa počtu jázd, iba topológia),
+  `PamatV3` a `nahodny_kandidat_v2` s orezávaním (`random_search.py`), nastavenie
+  `operatory="v3"` pre ILS a mGA, `generator="v3"` pre náhodné hľadanie, `--operatory v3
+  --generator v3` v `run_experiments.py`. v1 a v2 ostávajú bez zmeny (reprodukovateľné
+  výsledky finálnej správy). Nová pokuta `penalizacia="miera_log"` (nepomohla).
+- **Inštancie:** `data/instances_ladenie_tazke.json` (12), `data/instances_potvrdenie.json`
+  (60, nové dvojice); referencie `results/final/referencia_{ladenie_tazke,potvrdenie}.csv`.
+- **Výsledky** (potvrdzujúca sada, D, prípustné v2 → v3): ILS 92,2 → 100 %, mGA 99,4 → 100 %,
+  náhodné 96,4 → 100 %. Kritérium 5 splnené pre ILS aj mGA na oboch sadách. Kritérium 3
+  ostáva nesplnené (náhodné hľadanie s v3 je tiež silné; p_Holm 0,054 – 0,086).
+- **Pozor:** v3 sme navrhovali so znalosťou zlyhaní na testovacej sade, preto ju v texte
+  uvádzame ako diagnostiku a čestné číslo je z ťažkých ladiacich a potvrdzujúcej sady.
+- **Treba rozhodnúť:** či sa v3 zapojí do finálnej správy (kap. 4.3, 6, 7, 9); potom
+  prepísať kap. 6 – 7 (kritérium 5, nové čísla) a znova vytvoriť dokument.
+
 ## Osoba A – základ: inštancie, pokuta, operátory, generátor ✅ hotové
 
 | úloha | stav | súbory |

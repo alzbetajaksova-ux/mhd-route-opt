@@ -17,6 +17,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 
 from mhd import geo
+from mhd.dosah import Dosah
 from mhd.evaluate import Hodnotitel
 from mhd.gtfs import CestovnyPoriadok
 from mhd.model import Hodnotenie, Kandidat, Poziadavka, Usek
@@ -31,7 +32,7 @@ MAX_POKUSOV_USEK = 30     # koľko (nástup, linka, výstup) skúsi, kým nájde
 P_K_CIELU = 0.7           # pravdepodobnosť ťahu smerom k cieľu (inak úplne náhodný úsek)
 K_LINIEK = 5              # ťah k cieľu: jedna z K_LINIEK dvojíc (nástup, linka) najbližšie k cieľu
 K_CIELU = 3               # ťah k cieľu: jeden z K_CIELU výstupov linky najbližších k cieľu
-GENERATORY = ("v1", "v2")
+GENERATORY = ("v1", "v2", "v3")
 
 
 class Pamat:
@@ -124,6 +125,7 @@ class PamatV2(Pamat):
 
     def __init__(self, cp: CestovnyPoriadok, p: Poziadavka):
         super().__init__(cp, p)
+        self.dosah = None  # PamatV3 nastaví Dosah; None = bez orezávania (v2)
         self._k_cielu: dict[tuple[str, str], list[str]] = {}
         self._okolie_presne: dict[tuple, list[tuple[str, float]]] = {}
 
@@ -135,10 +137,12 @@ class PamatV2(Pamat):
                 za, key=lambda v: (geo.pesia_vzdialenost_m(self.cp.suradnice(v), self.p.ciel, par), v))
         return self._k_cielu[kluc]
 
-    def moznosti_k_cielu(self, bod: tuple[float, float], max_m: float,
-                         par: Parametre) -> list[tuple[str, float, str, list[str]]]:
+    def moznosti_k_cielu(self, bod: tuple[float, float], max_m: float, par: Parametre,
+                         zostava: int | None = None) -> list[tuple[str, float, str, list[str]]]:
         """[(nástup, vzdialenosť, linka, zastávky za)] z okolia bodu, zoradené podľa toho,
-        ako blízko k cieľu sa linka z nástupu dostane (najbližšia zastávka za nástupom)."""
+        ako blízko k cieľu sa linka z nástupu dostane (najbližšia zastávka za nástupom).
+
+        zostava: iba pre PamatV3 (orezávanie podľa dosiahnuteľnosti); PamatV2 ju ignoruje."""
         kluc = ("k_cielu", bod, max_m)
         if kluc not in self._okolie_presne:
             moz = [(z, d, l, za) for z, d in self.okolie_presne(bod, max_m, par)
@@ -200,7 +204,7 @@ def nahodny_kandidat_v2(
     bod, polomer, t = p.start, par.d_max, p.cas_odchodu
     predosla: str | None = None
     while len(useky) < MAX_USEKOV:
-        moznosti = pamat.moznosti_k_cielu(bod, polomer, par)
+        moznosti = pamat.moznosti_k_cielu(bod, polomer, par, zostava_dosahu(pamat, useky))
         if not moznosti:
             break
         zvoleny = None
@@ -227,11 +231,80 @@ def nahodny_kandidat_v2(
     return Kandidat(useky)
 
 
+class PamatV3(PamatV2):
+    """PamatV2 s orezávaním podľa dosiahnuteľnosti cieľa (generátor v3, 4. fáza).
+
+    Jednorazovo na inštanciu spočíta mhd.dosah.Dosah (~0,05 – 0,5 s, nemíňa
+    rozpočet vyhodnotení). nahodny_kandidat_v2 a metody.pomocne.dostavaj s ňou
+    ponúkajú iba (nástup, linka, výstup), po ktorých sa dá cieľ dosiahnuť v
+    zostávajúcom počte úsekov. Ak sa cieľ zo štartu nedá dosiahnuť ani podľa
+    topológie liniek (napr. v deň bez spojov), orezávanie sa vypne a generátor sa
+    správa ako v2. Inštancia, ktorá je neriešiteľná až kvôli časom (D04-so2200),
+    orezávanie nevypne – topologicky je cieľ dosiahnuteľný.
+    """
+
+    def __init__(self, cp: CestovnyPoriadok, p: Poziadavka, par: Parametre):
+        super().__init__(cp, p)
+        t = time.perf_counter()
+        dosah = Dosah(cp, p, par, MAX_USEKOV)
+        self.cas_dosah_s = time.perf_counter() - t
+        self.dosah = dosah if dosah.aktivne else None
+        self._orezane: dict[tuple, list] = {}
+
+    def moznosti_k_cielu(self, bod, max_m, par, zostava=None):
+        """Ako PamatV2, ale iba výstupy s po_vystupe ≤ zostava (zoradené podľa blízkosti k cieľu)."""
+        zaklad = super().moznosti_k_cielu(bod, max_m, par)
+        if zostava is None or self.dosah is None:
+            return zaklad
+        kluc = (bod, max_m, zostava)
+        if kluc not in self._orezane:
+            vysledok = []
+            for z, d, linka, za in zaklad:
+                ok = [v for v in za if self.dosah.po_vystupe(v) <= zostava]
+                if ok:
+                    vysledok.append((z, d, linka, self.k_cielu(linka, z, ok, par)))
+            vysledok.sort(key=lambda m: (self.dosah.po_vystupe(m[3][0]), geo.pesia_vzdialenost_m(
+                self.cp.suradnice(m[3][0]), self.p.ciel, par), m[0], m[2]))
+            self._orezane[kluc] = vysledok
+        return self._orezane[kluc]
+
+    def k_cielu(self, linka, zastavka, za, par):
+        """Zoradí odovzdaný zoznam `za`: najprv výstupy s najmenším počtom zostávajúcich
+        jázd, potom od najbližšej k cieľu (bez pamäte – zoznam je orezaný)."""
+        if len(za) < 2:
+            return list(za)
+        po = self.dosah.po_vystupe if self.dosah is not None else (lambda v: 0)
+        return sorted(za, key=lambda v: (po(v), geo.pesia_vzdialenost_m(
+            self.cp.suradnice(v), self.p.ciel, par), v))
+
+
+def zostava_dosahu(pamat, useky: list[Usek]) -> int | None:
+    """Koľko úsekov možno ešte pridať za aktuálny (pre orezávanie), alebo None = bez orezávania.
+
+    None, ak pamäť dosiahnuteľnosť nepoužíva (v1, v2) alebo ak už doterajší prefix
+    cieľ v zostávajúcom počte úsekov nedosiahne – vtedy sa trasa dokončí bez filtra.
+    """
+    dosah = getattr(pamat, "dosah", None)
+    if dosah is None:
+        return None
+    zostava = MAX_USEKOV - len(useky) - 1
+    if useky and dosah.po_vystupe(useky[-1].vystup) > zostava + 1:
+        return None
+    return zostava
+
+
+def vytvor_pamat(generator: str, cp: CestovnyPoriadok, p: Poziadavka, par: Parametre):
+    """Pamäť pre generátor: 'v3' → PamatV3, 'v2' → PamatV2, 'v1' → Pamat."""
+    if generator == "v3":
+        return PamatV3(cp, p, par)
+    return PamatV2(cp, p) if generator == "v2" else Pamat(cp, p)
+
+
 def vyber_generator(nazov: str):
     """Generátor kandidátov podľa názvu: 'v1' (nahodny_kandidat) alebo 'v2'."""
     if nazov not in GENERATORY:
         raise ValueError(f"generator musí byť jeden z {GENERATORY}, nie {nazov!r}")
-    return nahodny_kandidat if nazov == "v1" else nahodny_kandidat_v2
+    return nahodny_kandidat if nazov == "v1" else nahodny_kandidat_v2  # v3 = v2 s PamatV3
 
 
 @dataclass
@@ -296,7 +369,7 @@ def nahodne_hladanie(
     gen = vyber_generator(generator)
     t = time.perf_counter()
     rng = random.Random(seed)
-    pamat = PamatV2(cp, p)
+    pamat = vytvor_pamat(generator, cp, p, par)
     zaciatok = hodnotitel.pocet_vyhodnoteni
 
     najlepsi: Kandidat | None = None

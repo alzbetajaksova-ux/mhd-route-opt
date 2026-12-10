@@ -11,6 +11,12 @@ Miera porušenia M(x) (4. fáza) je súčet pomerných prekročení limitov:
     O6: (príchod − (t0 + H)) / H a (P − K_max) / K_max.
 Pokuta podľa počtu porušení dáva trase 900 m a 3,7 km od cieľa rovnaké g; miera
 porušenia ich odlíši, takže hľadanie vie, ktorým smerom sa blíži k prípustnosti.
+
+Normalizovaná miera M_log (penalizacia = 'miera_log') = Σ log(1 + x_i), kde x_i je
+každé prekročenie meranou relatívne k limitu: O1 a O5 ako v M, príchod po limite
+relatívne k času chôdze na d_max (d_max / rýchlosť, ~10 min), prestupy relatívne
+k K_max. V M dominuje chôdza (6,7 km → 7,4), kým minúta oneskorenia váži 0,006;
+v M_log sú tie isté prekročenia porovnateľné a veľké sa nekopia.
 """
 
 import math
@@ -69,6 +75,8 @@ class Hodnotitel:
         itinerar: list[CastTrasy] = []
         porusenia: list[str] = []
         miera = 0.0  # súčet pomerných prekročení limitov
+        x_log: list[float] = []  # prekročenia pre M_log (v jednotkách limitu)
+        t_ref = par.d_max / par.rychlost_chodze  # čas chôdze na d_max [s]
 
         # trasa iba pešo
         if not useky:
@@ -77,7 +85,8 @@ class Hodnotitel:
             if t0 + s > limit:
                 porusenia.append("O6")
                 miera += (t0 + s - limit) / par.horizont
-            return self._vysledok(itinerar, t0, t0 + s, 0, d, porusenia, miera)
+                x_log.append((t0 + s - limit) / t_ref)
+            return self._vysledok(itinerar, t0, t0 + s, 0, d, porusenia, miera, x_log)
 
         prestupy = len(useky) - 1
         t = t0
@@ -96,6 +105,7 @@ class Hodnotitel:
                 if d > par.d_max:
                     porusenia.append("O1")
                     miera += (d - par.d_max) / par.d_max
+                    x_log.append((d - par.d_max) / par.d_max)
                 od = "start"
             else:
                 if predosla == u.nastup:
@@ -104,6 +114,7 @@ class Hodnotitel:
                     d, s = self._chodza(cp.suradnice(predosla), cp.suradnice(u.nastup))
                 if d > par.d_prestup:
                     miera += (d - par.d_prestup) / par.d_prestup
+                    x_log.append((d - par.d_prestup) / par.d_prestup)
                     if "O5" not in porusenia:
                         porusenia.append("O5")
                 od = predosla
@@ -133,6 +144,7 @@ class Hodnotitel:
         d, s = self._chodza(cp.suradnice(predosla), p.ciel)
         if d > par.d_max:
             miera += (d - par.d_max) / par.d_max
+            x_log.append((d - par.d_max) / par.d_max)
             if "O1" not in porusenia:
                 porusenia.append("O1")
         if s > 0:
@@ -144,16 +156,21 @@ class Hodnotitel:
             porusenia.append("O6")
             if prestupy > par.max_prestupov:
                 miera += (prestupy - par.max_prestupov) / max(par.max_prestupov, 1)
+                x_log.append((prestupy - par.max_prestupov) / max(par.max_prestupov, 1))
             if t > limit:
                 miera += (t - limit) / par.horizont
-        return self._vysledok(itinerar, t0, t, prestupy, chodza_m, porusenia, miera)
+                x_log.append((t - limit) / t_ref)
+        return self._vysledok(itinerar, t0, t, prestupy, chodza_m, porusenia, miera, x_log)
 
     def _vysledok(self, itinerar, t0, prichod, prestupy, chodza_m, porusenia,
-                  miera: float = 0.0) -> Hodnotenie:
+                  miera: float = 0.0, x_log: list[float] | None = None) -> Hodnotenie:
         par = self.par
         f = (prichod - t0) / 60 + par.penalizacia_prestupu * prestupy
         g = f + par.penalizacia_porusenia * len(porusenia)
+        miera_log = sum(math.log1p(x) for x in (x_log or ()))
         if par.penalizacia == "miera":
             g += par.mu * miera
+        elif par.penalizacia == "miera_log":
+            g += par.mu * miera_log
         return Hodnotenie(itinerar, prichod - t0, prestupy, chodza_m, f, g,
-                          not porusenia, True, sorted(porusenia), miera)
+                          not porusenia, True, sorted(porusenia), miera, miera_log)

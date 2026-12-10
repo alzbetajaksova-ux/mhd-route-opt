@@ -71,7 +71,7 @@ def test_vyber_generatora():
     assert vyber_generator("v1") is nahodny_kandidat
     assert vyber_generator("v2") is nahodny_kandidat_v2
     with pytest.raises(ValueError):
-        vyber_generator("v3")
+        vyber_generator("v4")
 
 
 def test_nahodne_hladanie_s_generatorom(cp):

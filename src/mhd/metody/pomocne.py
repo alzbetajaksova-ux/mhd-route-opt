@@ -5,7 +5,8 @@ Implementuje osoba B.
 - výber sady operátorov ('v2' = OPERATORY_V2 od A, 'v1' = OPERATORY z 3. fázy)
   a k nej generátora náhodných kandidátov (v2: nahodny_kandidat_v2, v1:
   nahodny_kandidat) – nastavenie `operatory` oboch metód; 'v1' slúži iba na
-  abláciu (čo priniesli nové operátory a generátor),
+  abláciu (čo priniesli nové operátory a generátor); 'v3' = operátory v2 a
+  generátor s orezávaním podľa dosiahnuteľnosti cieľa (mhd.dosah, osoba A),
 - náhodný sused a vzorka susedov s počítadlom volaní a None podľa operátora
   (rovnaké vzorkovanie ako neighborhood.nahodny_sused / susedia),
 - kontrola nastavení (celé číslo, číslo, pravdepodobnosť, výber z možností).
@@ -16,24 +17,30 @@ import random
 
 from mhd import geo
 from mhd.baselines import random_search as rs
-from mhd.baselines.random_search import Pamat, PamatV2, nahodny_kandidat, nahodny_kandidat_v2
+from mhd.baselines.random_search import (
+    Pamat,
+    PamatV2,
+    PamatV3,
+    nahodny_kandidat,
+    nahodny_kandidat_v2,
+)
 from mhd.model import Kandidat, Usek
 from mhd.neighborhood import MAX_POKUSOV, OPERATORY, OPERATORY_V2, casy_usekov
 
-SADY = ("v1", "v2")
+SADY = ("v1", "v2", "v3")
 MAX_USEKOV = rs.MAX_USEKOV
 
 
 def sada_operatorov(nazov: str) -> dict:
-    """Sada operátorov podľa názvu 'v1' alebo 'v2'."""
-    return OPERATORY_V2 if nazov == "v2" else OPERATORY
+    """Sada operátorov podľa názvu: 'v1' = OPERATORY, 'v2' a 'v3' = OPERATORY_V2."""
+    return OPERATORY if nazov == "v1" else OPERATORY_V2
 
 
-def generator(nazov: str, cp, p):
+def generator(nazov: str, cp, p, par=None):
     """(gen, pamat): gen(par, rng) -> Kandidat pre sadu 'v1' alebo 'v2' a jeho pamäť
     (v2: PamatV2, použije ju aj rozbi_a_dostavaj)."""
-    if nazov == "v2":
-        pamat = PamatV2(cp, p)
+    if nazov in ("v2", "v3"):
+        pamat = PamatV2(cp, p) if nazov == "v2" else PamatV3(cp, p, par)
         return (lambda par, rng: nahodny_kandidat_v2(cp, p, par, rng, pamat)), pamat
     pamat = Pamat(cp, p)
     return (lambda par, rng: nahodny_kandidat(cp, p, par, rng, pamat)), pamat
@@ -110,7 +117,7 @@ def dostavaj(prefix: list, p, cp, par, rng: random.Random, pamat: PamatV2) -> Ka
     else:
         t, predosla, bod, polomer = p.cas_odchodu, None, p.start, par.d_max
     while len(useky) < rs.MAX_USEKOV:
-        moznosti = pamat.moznosti_k_cielu(bod, polomer, par)
+        moznosti = pamat.moznosti_k_cielu(bod, polomer, par, rs.zostava_dosahu(pamat, useky))
         if not moznosti:
             break
         zvoleny = None
