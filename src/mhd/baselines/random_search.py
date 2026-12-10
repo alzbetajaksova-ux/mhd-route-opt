@@ -237,8 +237,10 @@ class PamatV3(PamatV2):
     Jednorazovo na inštanciu spočíta mhd.dosah.Dosah (~0,05 – 0,5 s, nemíňa
     rozpočet vyhodnotení). nahodny_kandidat_v2 a metody.pomocne.dostavaj s ňou
     ponúkajú iba (nástup, linka, výstup), po ktorých sa dá cieľ dosiahnuť v
-    zostávajúcom počte úsekov. Ak sa cieľ zo štartu nedá dosiahnuť (neriešiteľná
-    inštancia), orezávanie sa vypne a generátor sa správa ako v2.
+    zostávajúcom počte úsekov. Ak sa cieľ zo štartu nedá dosiahnuť ani podľa
+    topológie liniek (napr. v deň bez spojov), orezávanie sa vypne a generátor sa
+    správa ako v2. Inštancia, ktorá je neriešiteľná až kvôli časom (D04-so2200),
+    orezávanie nevypne – topologicky je cieľ dosiahnuteľný.
     """
 
     def __init__(self, cp: CestovnyPoriadok, p: Poziadavka, par: Parametre):
