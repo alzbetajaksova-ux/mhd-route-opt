@@ -1,7 +1,7 @@
 # 7 Diskusia
 
 <!-- Píše C. Čísla z results/final/summary.md (časti 1 – 4), results/final/hlavne/
-experimenty_summary.md a results/experimenty_summary.md (3. fáza). -->
+experimenty_summary.md a results/faza3/experimenty_summary.md (3. fáza). -->
 
 **Čo opravy priniesli oproti 3. fáze.** Na 59 inštanciách, ktoré sú v oboch fázach
 rovnaké, sme porovnali metódy na dlhých trasách. Podiel prípustných behov stúpol:

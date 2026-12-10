@@ -1,7 +1,7 @@
 ## 4.2 Memetický genetický algoritmus
 
 <!-- Píše B. Kód src/mhd/metody/mga.py (kľúč "mga"), testy tests/test_mga.py,
-ladenie results/ladenie_mga.md. -->
+ladenie results/final/ladenie/ladenie_mga.md. -->
 
 **Prečo.** GA z 3. fázy predčasne konvergoval:
 

@@ -1,7 +1,7 @@
 # Snímky a príprava na obhajobu – osoba B
 
 <!-- Obsah 3 snímok, ktoré B prezentuje; C ich zloží do prezentácie. Pod každou
-snímkou sú poznámky na prednes. Čísla z results/ladenie_ils.md a ladenie_mga.md. -->
+snímkou sú poznámky na prednes. Čísla z results/final/ladenie/ladenie_ils.md a ladenie_mga.md. -->
 
 ## Snímka 1 – ILS (iterované lokálne hľadanie)
 

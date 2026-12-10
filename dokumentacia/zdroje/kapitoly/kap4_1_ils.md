@@ -1,7 +1,7 @@
 ## 4.1 Iterované lokálne hľadanie (ILS)
 
 <!-- Píše B. Kód src/mhd/metody/ils.py (kľúč "ils"), testy tests/test_ils.py,
-ladenie results/ladenie_ils.md. -->
+ladenie results/final/ladenie/ladenie_ils.md. -->
 
 **Prečo.** IV-R z 3. fázy po stagnácii začínalo z náhodného kandidáta. Ten bol takmer
 vždy horší ako greedy, takže v 96 % behov pochádzalo najlepšie riešenie z prvého behu.

@@ -5,8 +5,8 @@ Implementuje osoba C. Pre každú inštanciu vypočíta referenciu
 presne na f_opt, a porovná ju s greedy (f_opt nesmie byť horšie).
 
 Vytvorí:
-    results/referencia.csv         – riadok za inštanciu (používa run_experiments.py)
-    results/referencia_summary.md  – súhrn podľa skupín a časov odchodu
+    results/final/referencia.csv         – riadok za inštanciu (používa run_experiments.py)
+    results/final/referencia_summary.md  – súhrn podľa skupín a časov odchodu
 
 Stĺpce CSV: instancia, skupina, cas, f_opt, prestupy, kandidat (JSON zoznam
 [linka, nástup, výstup]), cas_s, iba_pesho, f_po_kolach (JSON {počet jázd: f}),
@@ -57,7 +57,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--gtfs", default=str(KOREN / "data" / "gtfs"))
     ap.add_argument("--instancie", default=str(KOREN / "data" / "instances.json"))
-    ap.add_argument("--vystup", default=str(KOREN / "results"))
+    ap.add_argument("--vystup", default=str(KOREN / "results" / "final"))
     ap.add_argument("--alfa", type=float, default=Parametre().penalizacia_prestupu,
                     help="penalizácia prestupu α [min] (predvolene 5)")
     ap.add_argument("--subor", default="referencia.csv", help="názov výstupného CSV")

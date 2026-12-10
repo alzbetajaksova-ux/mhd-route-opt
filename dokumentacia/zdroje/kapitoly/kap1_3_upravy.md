@@ -1,7 +1,7 @@
 # Úpravy kapitol 1 – 3 pre finálnu správu (osoba A)
 
 <!-- Kapitoly 1 – 3 finálnej správy = kap. 1 – 5 dokumentu odovzdávky 3
-(Zadanie2_Odovzdavka3_Prve_vysledky.docx). Tu sú hotové odseky na vloženie alebo
+(dokumentacia/sablona_dokumentu.docx). Tu sú hotové odseky na vloženie alebo
 náhradu. Súlad s kódom skontrolovaný 8. 12. 2026: tabuľka parametrov (Tab. 1) sedí
 so src/mhd/params.py. -->
 

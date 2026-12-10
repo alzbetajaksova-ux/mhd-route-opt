@@ -147,7 +147,6 @@ def main() -> int:
     vysl = {}
     for sk in ["S", "D", "spolu"]:
         x = d3[(d3.skupina == sk) | (sk == "spolu")]
-        dvojice = list(itertools.permutations(METODY_V3, 2))
         # p-hodnoty sa počítajú iba pre neusporiadané dvojice, Holm cez 6
         neusp = list(itertools.combinations(METODY_V3, 2))
         pp = {(u, v): wilcox(med_instancie(x, u), med_instancie(x, v)) for u, v in neusp}

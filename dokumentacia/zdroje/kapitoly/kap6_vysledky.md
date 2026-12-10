@@ -35,7 +35,7 @@ Tab. X: Hlavné porovnanie (results/final/summary.md, časť 1)
   potom ILS (2,81 a 2,42) a náhodné hľadanie (3,15 a 2,78). Greedy a IV-R sú poslední
   (4,19 a 4,81, resp. 4,19 a 4,72).
 
-![Obr: Odchýlka Δ prípustných behov od optima podľa metódy a skupiny; v nadpise panelu je podiel prípustných behov](../../results/final/odchylka_box.png)
+![Obr: Odchýlka Δ prípustných behov od optima podľa metódy a skupiny; v nadpise panelu je podiel prípustných behov](../../../results/final/odchylka_box.png)
 
 Box ploty ukazujú, že ILS a mGA majú na S a D medián aj horný kvartil Δ takmer na nule.
 Greedy, IV-R a GA majú na D horný kvartil 32 – 40 %.
@@ -55,7 +55,7 @@ Greedy, IV-R a GA majú na D horný kvartil 32 – 40 %.
   - ILS je na S lepší na 5 a horší na 3 inštanciách, na D 5 / 2 (p_Holm ≥ 0,93),
   - mGA a ILS sa medzi sebou významne nelíšia (spolu 6 / 2, p_Holm = 0,70).
 
-![Obr: Konvergencia – medián Δ najlepšieho riešenia podľa počtu vyhodnotení](../../results/final/konvergencia.png)
+![Obr: Konvergencia – medián Δ najlepšieho riešenia podľa počtu vyhodnotení](../../../results/final/konvergencia.png)
 
 Graf konvergencie ukazuje, že na D sa ILS a mGA dostanú na medián Δ 0 % po 200
 vyhodnoteniach. Náhodné hľadanie sa tam dostane až po 1 000 vyhodnoteniach. GA verzie 3
@@ -113,7 +113,7 @@ Tab. X: Ablácia – prípustné behy a úspešnosť na D, medián Δ cez S a D
 | mGA – medián Δ (S + D) | 11,5 % | 8,5 % | 0,0 % | 0,0 % |
 | nedekódovateľní kandidáti (ILS / mGA) | 32 / 34 % | 33 / 33 % | 0 / 0 % | 0 / 0 % |
 
-![Obr: Ablácia – prípustné behy a úspešnosť pre kombinácie operátorov a pokuty](../../results/final/ablacia.png)
+![Obr: Ablácia – prípustné behy a úspešnosť pre kombinácie operátorov a pokuty](../../../results/final/ablacia.png)
 
 - **Operátory a generátor v2 sú hlavná oprava.** Plná verzia (v2 + miera) je proti
   verziám s v1 lepšia na 23 – 25 inštanciách a horšia na žiadnej (Wilcoxon,
@@ -129,7 +129,7 @@ Tab. X: Ablácia – prípustné behy a úspešnosť na D, medián Δ cez S a D
 Náhodné hľadanie, ILS a mGA bežali na inštanciách S a D s 250, 1 000 a 4 000
 vyhodnoteniami (10 seedov).
 
-![Obr: Citlivosť na rozpočet – úspešnosť (podiel behov s nájdeným optimom)](../../results/final/citlivost_rozpocet.png)
+![Obr: Citlivosť na rozpočet – úspešnosť (podiel behov s nájdeným optimom)](../../../results/final/citlivost_rozpocet.png)
 
 - **Poradie metód je pri každom rozpočte rovnaké:** mGA, ILS, náhodné hľadanie
   (Friedmanov test, priemerné poradie 1,58 / 2,11 / 2,31 pri 250; 1,86 / 2,04 / 2,11 pri
@@ -153,7 +153,7 @@ Tab. X: Citlivosť na α – priemerný počet prestupov prípustných riešení
 | 5 | 0,73 | 0,52 | 0,72 | 0,74 |
 | 10 | 0,62 | 0,48 | 0,63 | 0,62 |
 
-![Obr: Citlivosť na α – počet prestupov a úspešnosť](../../results/final/citlivost_alfa.png)
+![Obr: Citlivosť na α – počet prestupov a úspešnosť](../../../results/final/citlivost_alfa.png)
 
 - **Prestupy.** S rastúcim α klesá v optime priemerný počet prestupov z 0,93 na 0,62.
   ILS a mGA tento pokles sledujú (0,85 → 0,63 a 0,91 → 0,62).

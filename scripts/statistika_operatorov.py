@@ -26,7 +26,6 @@ Spustenie (z koreňa repozitára):
 import argparse
 import csv
 import random
-import statistics
 import sys
 import time
 from collections import defaultdict
