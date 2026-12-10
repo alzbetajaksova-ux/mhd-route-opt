@@ -2,3 +2,5 @@
 *.pdf binary
 *.docx binary
 docs/ export-ignore
+Zadanie2_Odovzdavka3_Prve_vysledky.* export-ignore
+Zadanie2_Odovzdavka3_Report.* export-ignore

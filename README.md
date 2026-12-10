@@ -19,19 +19,16 @@ a operátory v2 aj nový generátor tvoria iba dekódovateľné trasy (pozri
 
 ## Prehľad pre hodnotenie (odovzdávky 2 – 4)
 
-**Finálna odovzdávka (4. fáza):** správa `Zadanie2_Finalna_odovzdavka.pdf` (20 strán:
-kapitoly 1 – 10 a príloha s návodom; zdroj `Zadanie2_Finalna_odovzdavka.docx`, zloží ho
-`python scripts/zloz_dokument.py --final` z dokumentu odovzdávky 3 a textov
-`report/final/*.md`, PDF sa uloží z Wordu) a tento repozitár ako zip. Všetky čísla
-v kapitolách 6 a 7 sú z `results/final/`.
+**Dokumentácia je jedna:** `Zadanie2_Finalna_odovzdavka.pdf` (23 strán). Zhŕňa všetko, čo
+sme robili vo 4. fáze, aj s dodatočným vylepšením (generátor v3, kap. 4.3 a 6.6) a s
+vysvetlením pojmov v prílohe. Obsahuje kapitoly 1 – 10 a prílohu s návodom na
+spustenie. Zdroj je `Zadanie2_Finalna_odovzdavka.docx`; vytvorí ho
+`python scripts/zloz_dokument.py --final` z textov v `report/final/*.md` (PDF sa uloží
+z Wordu). Všetky čísla v kapitolách 6 a 7 sú z `results/final/`.
 
-**Obsah odovzdávky 3:** report `Zadanie2_Odovzdavka3_Report.pdf` (3 strany: použité
-metódy, tabuľka výsledkov, diskusia; zdroj `report/report3.md`, zloží ho
-`python scripts/zloz_report.py`) a tento repozitár ako zip (kód, dáta, výsledky).
-Úplná dokumentácia je v repozitári v súbore `Zadanie2_Odovzdavka3_Prve_vysledky.pdf`; obsahuje opravenú analýzu
-(kap. 1 – 4), implementáciu modelu a baseline (kap. 5) a novú kapitolu 6 Prvé výsledky
-s navrhnutými metódami. Dokument 2. odovzdávky je v histórii gitu. Interné podklady
-tímu (`docs/interne/`) sa do odovzdávacieho zipu nedostanú (`git archive` ich vynechá).
+Staršie dokumenty (`Zadanie2_Odovzdavka3_Prve_vysledky.*`, `Zadanie2_Odovzdavka3_Report.*`)
+sú v repozitári len ako vstup pre skript a história. Do odovzdávacieho zipu sa
+nedostanú, rovnako ako interné podklady `docs/interne/` (nastavené v `.gitattributes`).
 Pracovné texty `report/` a `STAV.md` nie sú súčasťou hodnotenia.
 
 Odovzdávací zip: `git archive --format=zip -o ../mhd-route-opt.zip HEAD`.

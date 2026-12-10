@@ -76,3 +76,23 @@ Podiel prípustných behov sa počíta iba na riešiteľných inštanciách.
   porušenia, na 42 inštanciách S a D s 10 seedmi,
 - **citlivosť na rozpočet:** 250, 1 000 a 4 000 vyhodnotení,
 - **citlivosť na α:** α ∈ {0, 3, 5, 10} min, referencia prepočítaná pre každé α.
+
+**Dodatočné vylepšenie a potvrdenie.** Po finálnom experimente sme pridali generátor v3
+(kap. 4.3). Navrhli sme ho s tým, že sme poznali miesta, kde zlyháva testovacia sada, a
+preto by výsledky na nej nebolo férové brať ako dôkaz. Overujeme ho na dvoch sadách,
+ktoré sme pri návrhu nevideli:
+
+- **12 ťažkých ladiacich inštancií** (iba dlhé trasy, iný seed). Vybrali sme ich podľa
+  toho, že generátor v2 na nich skoro nikdy nenájde prípustnú trasu, nie podľa výsledkov
+  ILS a mGA,
+- **potvrdzujúca sada 60 nových inštancií** (rovnaká štruktúra ako testovacia, iný seed,
+  všetky riešiteľné, žiadne spoločné body so skoršími sadami). Používame ju iba na
+  porovnanie, nie na ladenie.
+
+Nič sme nenaladili na týchto sadách okrem toho, že sme porovnali pokuty. Kritériá
+vhodnosti ostali rovnaké. V behu v3 sú iba štyri metódy (greedy, náhodné, ILS, mGA), takže
+Holmova korekcia je cez 6 dvojíc metód v skupine, nie cez 15 ako v hlavnom porovnaní.
+
+**Ako čítať štatistiku.** Wilcoxonov test porovnáva dvojice výsledkov na tej istej
+inštancii: či je jedna metóda na viacerých inštanciách lepšia než druhá. Holmova korekcia
+sprísňuje hranicu, keď robíme viac testov naraz, aby sme nenašli rozdiel náhodou.
