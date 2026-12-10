@@ -7,7 +7,7 @@ Pre každú inštanciu a kombináciu spočíta medián Δ cez seedy (Δ = (f −
 f_opt · 100 %, neprípustný beh Δ = ∞), kombinácie na inštancii zoradí (pri
 zhode priemerné poradie) a výsledné poradie je priemer poradí cez inštancie.
 
-Výstupy (results/):
+Výstupy (results/final/ladenie/):
     ladenie_<metoda>.csv       – kombinácie zoradené podľa priemerného poradia:
                                  parametre, priemerné poradie, medián Δ spolu a
                                  po skupinách, % prípustných, úspešnosť, čas,
@@ -288,7 +288,7 @@ def main() -> None:
     ap.add_argument("--instancie", default=str(KOREN / "data" / "instances_ladenie.json"))
     ap.add_argument("--referencia", default=str(KOREN / "results" / "final" / "referencia_ladenie.csv"))
     ap.add_argument("--gtfs", default=str(KOREN / "data" / "gtfs"))
-    ap.add_argument("--vystup", default=str(KOREN / "results"))
+    ap.add_argument("--vystup", default=str(KOREN / "results" / "final" / "ladenie"))
     ap.add_argument("--config", default=str(KOREN / "config" / "parametre_final.json"))
     ap.add_argument("--procesy", type=int, default=1)
     ap.add_argument("--iba-suhrn", action="store_true")

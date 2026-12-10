@@ -1,16 +1,16 @@
 """Experiment 3. fázy: greedy, náhodné hľadanie, IV-R a GA na všetkých inštanciách.
 
 Greedy beží raz, náhodné metódy so seedmi 0 .. behy−1, všetky s rovnakým rozpočtom
-vyhodnotení. Odchýlka od optima Δ = f − f_opt sa počíta z results/referencia.csv
+vyhodnotení. Odchýlka od optima Δ = f − f_opt sa počíta z results/final/referencia.csv
 (osoba C). Ak súbor chýba, Δ sa v súhrne počíta od najlepšieho známeho riešenia
 (najmenšie f prípustného behu ktorejkoľvek metódy) a súhrn to uvedie.
 
 Vytvorí:
-    results/experimenty.csv          – riadok za každý beh
-    results/konvergencia.csv         – najlepšie g po 10, 20, 50, 100, 200, 500, 1 000 vyhodnoteniach
-    results/experimenty_summary.md   – tabuľky, Wilcoxonov test, kritériá vhodnosti
-    results/konvergencia.png         – medián Δ [%] podľa počtu vyhodnotení
-    results/odchylka_box.png         – Δ [%] podľa metódy a skupiny
+    results/final/experiment/experimenty.csv          – riadok za každý beh
+    results/final/experiment/konvergencia.csv         – najlepšie g po 10, 20, 50, 100, 200, 500, 1 000 vyhodnoteniach
+    results/final/experiment/experimenty_summary.md   – tabuľky, Wilcoxonov test, kritériá vhodnosti
+    results/final/experiment/konvergencia.png         – medián Δ [%] podľa počtu vyhodnotení
+    results/final/experiment/odchylka_box.png         – Δ [%] podľa metódy a skupiny
 
 Spustenie (z koreňa repozitára):
     python scripts/run_experiments.py                       # plný experiment
@@ -19,8 +19,8 @@ Spustenie (z koreňa repozitára):
         --instancie K01-ut0730,S01-ut0730,D01-ut0730        # rýchla skúška
     python scripts/run_experiments.py --iba-suhrn           # iba súhrn a grafy z CSV
 
-Ak results/referencia.csv príde až po experimente, stačí --iba-suhrn: doplní f_opt,
-delta_min, delta_pct a uspech do results/experimenty.csv (behy sú deterministické,
+Ak results/final/referencia.csv príde až po experimente, stačí --iba-suhrn: doplní f_opt,
+delta_min, delta_pct a uspech do results/final/experiment/experimenty.csv (behy sú deterministické,
 netreba ich opakovať), urobí kontrolu f < f_opt a prepočíta súhrn aj grafy.
 
 Ak niektorý prípustný beh dá f < f_opt − 0,01, skript skončí s chybou
@@ -125,7 +125,7 @@ def najlepsie_g_po(historia: list[tuple[int, float]], n: int) -> float:
 
 
 def nacitaj_referenciu(cesta: Path) -> dict[str, float] | None:
-    """{instancia: f_opt} z results/referencia.csv alebo None, ak súbor nie je."""
+    """{instancia: f_opt} z results/final/referencia.csv alebo None, ak súbor nie je."""
     if not cesta.is_file():
         return None
     ref = pd.read_csv(cesta)
@@ -395,7 +395,7 @@ def priprav(df: pd.DataFrame) -> tuple[pd.DataFrame, str]:
         best = df[df.pripustny == 1].groupby("instancia").f.min()
         ref = df.instancia.map(best).fillna(np.inf)
         zdroj = ("**najlepšie známe riešenie** (najmenšie f prípustného behu ktorejkoľvek "
-                 "metódy) – `results/referencia.csv` ešte nebol k dispozícii")
+                 "metódy) – `results/final/referencia.csv` ešte nebol k dispozícii")
     df["ref"] = ref
     d = df.f - df.ref
     with np.errstate(divide="ignore", invalid="ignore"):
@@ -932,9 +932,9 @@ def main() -> int:
     ap.add_argument("--rozpocet", type=int, default=1000)
     ap.add_argument("--instancie", default="", help="čiarkou oddelené id (predvolene všetky)")
     ap.add_argument("--subor-instancii", default=str(KOREN / "data" / "instances.json"))
-    ap.add_argument("--referencia", default=str(KOREN / "results" / "referencia.csv"))
+    ap.add_argument("--referencia", default=str(KOREN / "results" / "final" / "referencia.csv"))
     ap.add_argument("--gtfs", default=str(KOREN / "data" / "gtfs"))
-    ap.add_argument("--vystup", default=str(KOREN / "results"))
+    ap.add_argument("--vystup", default=str(KOREN / "results" / "final" / "experiment"))
     ap.add_argument("--procesy", type=int, default=1, help="počet paralelných procesov")
     ap.add_argument("--iba-suhrn", action="store_true", help="iba súhrn a grafy z existujúcich CSV")
     # 4. fáza

@@ -3,7 +3,7 @@
 Implementuje osoba C. Utorok 24. 11. 2026, odchod 7:30. Pre každú trasu vypíše
 itinerár (časy, zastávky, linky, chôdza v m), f, g a porušenia a na konci
 tabuľku „očakávané z cestovného poriadku vs. vypočítané“ na ručné overenie
-(dpb.sk / imhd.sk). Výstup sa uloží aj do results/demo_examples.md.
+(dpb.sk / imhd.sk). Výstup sa uloží aj do results/faza2/demo_examples.md.
 
 Trasy:
   (a) priama trasa:      Hlavná stanica -> Jiráskova (Petržalka), linka 93
@@ -108,7 +108,7 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--gtfs", default=str(KOREN / "data" / "gtfs"))
-    ap.add_argument("--vystup", default=str(KOREN / "results"))
+    ap.add_argument("--vystup", default=str(KOREN / "results" / "faza2"))
     args = ap.parse_args()
 
     cp = CestovnyPoriadok.nacitaj(args.gtfs)

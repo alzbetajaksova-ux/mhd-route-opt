@@ -4,9 +4,9 @@ Greedy raz a náhodné hľadanie so seedmi 0–9 a rozpočtom 1 000 vyhodnotení
 každej inštancii z data/instances.json (spolu ~600 000 vyhodnotení, ~2–3 min).
 
 Vytvorí:
-    results/baselines.csv         – riadok za každý beh
-    results/baselines_summary.md  – súhrnné tabuľky
-    results/baselines_box.png     – boxplot f (iba ak je nainštalovaný matplotlib)
+    results/faza2/baselines.csv         – riadok za každý beh
+    results/faza2/baselines_summary.md  – súhrnné tabuľky
+    results/faza2/baselines_box.png     – boxplot f (iba ak je nainštalovaný matplotlib)
 
 Spustenie (z koreňa repozitára):
     python scripts/run_baselines.py                 # celé behy
@@ -257,7 +257,7 @@ def main() -> int:
     ap.add_argument("--rozpocet", type=int, default=1000)
     ap.add_argument("--gtfs", default=str(KOREN / "data" / "gtfs"))
     ap.add_argument("--instancie", default=str(KOREN / "data" / "instances.json"))
-    ap.add_argument("--vystup", default=str(KOREN / "results"))
+    ap.add_argument("--vystup", default=str(KOREN / "results" / "faza2"))
     ap.add_argument("--iba-suhrn", action="store_true", help="iba prepočíta súhrn z existujúceho CSV")
     a = ap.parse_args()
 

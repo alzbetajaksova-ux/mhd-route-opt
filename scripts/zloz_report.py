@@ -1,15 +1,13 @@
-"""Zloží krátky report z report/report3.md (odovzdávka 3) alebo report/report4.md (--final).
+"""Zloží 2-stranový finálny report (Word) z dokumentacia/zdroje/report.md.
 
-Ako šablónu použije dokument odovzdávky 3 (titulný blok, štýly, hlavička a päta),
-telo dokumentu nahradí obsahom reportu. Formát markdownu je rovnaký ako pri
+Ako šablónu použije dokumentacia/sablona_dokumentu.docx (titulný blok, štýly, hlavička
+a päta), telo dokumentu nahradí obsahom reportu. Formát markdownu je rovnaký ako pri
 scripts/zloz_dokument.py.
 
 Spustenie (z koreňa repozitára):
-    python scripts/zloz_report.py            # odovzdávka 3
-    python scripts/zloz_report.py --final    # finálny report (1 – 2 strany)
+    python scripts/zloz_report.py
 """
 
-import argparse
 
 import re
 import sys
@@ -21,33 +19,20 @@ from zloz_dokument import (_PARA, _text, kapitola_xml, pridaj_obrazky,  # noqa: 
                            precisluj)
 
 KOREN = Path(__file__).resolve().parent.parent
-SABLONA = KOREN / "Zadanie2_Odovzdavka3_Prve_vysledky.docx"
-VYSTUP = KOREN / "Zadanie2_Odovzdavka3_Report.docx"
-REPORT = KOREN / "report" / "report3.md"
-
-FINAL_VYSTUP = KOREN / "Zadanie2_Finalny_report.docx"
-FINAL_REPORT = KOREN / "report" / "report4.md"
-FINAL_TITUL = {
+SABLONA = KOREN / "dokumentacia" / "sablona_dokumentu.docx"
+VYSTUP = KOREN / "dokumentacia" / "Zadanie2_Finalny_report.docx"
+REPORT = KOREN / "dokumentacia" / "zdroje" / "report.md"
+TITUL = {
     "Moderné prístupy v optimalizácii · Zadanie 2 – odovzdávka 3":
         "Moderné prístupy v optimalizácii · Zadanie 2 – finálna odovzdávka (report)",
     "Analýza problému optimalizácie cesty mestskou hromadnou dopravou":
         "Finálne riešenie optimalizácie cesty MHD: zmeny a celkové výsledky",
 }
-TITUL = {
-    "Moderné prístupy v optimalizácii · Zadanie 2 – odovzdávka 3":
-        "Moderné prístupy v optimalizácii · Zadanie 2 – odovzdávka 3 (report)",
-    "Analýza problému optimalizácie cesty mestskou hromadnou dopravou":
-        "Prvé výsledky metód pre optimalizáciu cesty MHD",
-}
 
 
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--final", action="store_true", help="finálny report (report/report4.md)")
-    a = ap.parse_args()
-    report, vystup, tituly = (FINAL_REPORT, FINAL_VYSTUP, FINAL_TITUL) if a.final \
-        else (REPORT, VYSTUP, TITUL)
+    report, vystup, tituly = REPORT, VYSTUP, TITUL
     md = report.read_text(encoding="utf-8")
     telo, obrazky = kapitola_xml(md, report.parent)
 

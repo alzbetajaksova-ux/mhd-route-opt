@@ -10,7 +10,7 @@ Implementuje osoba C. Meria:
      kontrola O2 a dĺžky každého suseda, podiel dekódovateľných, prípustných
      a zlepšujúcich susedov.
 
-Výsledky uloží do results/bench.md. Seed je pevný; namerané časy závisia od počítača.
+Výsledky uloží do results/faza2/bench.md. Seed je pevný; namerané časy závisia od počítača.
 
 Spustenie:  python scripts/bench_eval.py [--pocet 10000] [--pocet-op 2000] [--seed 0]
 """
@@ -71,7 +71,7 @@ def main() -> None:
     ap.add_argument("--pocet-op", type=int, default=2_000,
                     help="na koľkých z nich sa skúšajú všetky operátory okolia")
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--vystup", default=str(KOREN / "results" / "bench.md"))
+    ap.add_argument("--vystup", default=str(KOREN / "results" / "faza2" / "bench.md"))
     args = ap.parse_args()
 
     # ---------------------------------------------------------------- 1. načítanie

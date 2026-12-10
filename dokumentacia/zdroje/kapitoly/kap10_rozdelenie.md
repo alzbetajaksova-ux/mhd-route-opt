@@ -4,7 +4,7 @@
 nech skontrolujú A a C. -->
 
 Každý člen mal v každej fáze vlastnú časť kódu, testy, časť experimentu a kapitoly správy.
-Prácu odovzdával cez pull request na `main`. Stav úloh je v `STAV.md`.
+Prácu odovzdával cez pull request na `main`.
 
 | fáza | A – Alžbeta Jakšová | B – Adam Paľo | C – Martin Nový |
 |---|---|---|---|

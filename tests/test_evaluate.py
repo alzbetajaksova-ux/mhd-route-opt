@@ -84,3 +84,14 @@ def test_pocitadlo_a_rychlost(cp, hod):
         hod.ohodnot(k, p)
     assert hod.pocet_vyhodnoteni == n + 1
     assert (time.perf_counter() - zaciatok) / n < 1e-3  # pod 1 ms
+
+
+def test_trasa_text(cp):
+    """Výpis trasy obsahuje časy, názvy zastávok, linku a súhrn f a g."""
+    from mhd.vypis import cas_text, trasa_text
+    assert cas_text(25200) == "07:00" and cas_text(87060) == "24:11"
+    p = Poziadavka("t", cp.suradnice("01"), cp.suradnice("03"), date(2026, 11, 16), 25200)
+    h = Hodnotitel(cp, Parametre()).ohodnot(Kandidat([Usek("1", "01", "03")]), p)
+    t = trasa_text(h, cp)
+    assert "07:00–07:07  jazda" in t and "Hlavná stanica → Trnavské mýto linka 1" in t
+    assert "f = 7.0 min" in t and "prípustná" in t

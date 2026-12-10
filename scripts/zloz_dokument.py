@@ -1,28 +1,20 @@
-"""Zloží dokument odovzdávky 3: do Word dokumentu vloží kapitolu 6 z report/kap6.md.
+"""Zloží finálnu dokumentáciu (Word) z textov v dokumentacia/zdroje/kapitoly/*.md.
 
-Kapitola sa vloží pred kapitolu „Rozdelenie práce“ v rovnakom formáte ako zvyšok
-dokumentu (štýly 1Nadpis / 2Nadpis, popisky „Tab. / Obr.“ s poľom SEQ, tabuľky
-s modrou hlavičkou). Ak už dokument kapitolu 6 obsahuje, nahradí ju – po úprave
-report/kap6.md stačí skript spustiť znova. Ďalej skript:
-
-- prečísluje popisky tabuliek a obrázkov (hodnoty polí SEQ),
-- zmení v titule „odovzdávka 2“ na „odovzdávka 3“,
-- doplní do tabuľky „Rozdelenie práce“ prácu z 3. fázy (iba raz).
+Ako základ použije dokument dokumentacia/sablona_dokumentu.docx (analýza, model a
+baseline z 1. – 3. fázy). Texty kapitol 4 – 10 a prílohu vloží v rovnakom formáte
+(štýly 1Nadpis / 2Nadpis, popisky „Tab. / Obr.“ s poľom SEQ, tabuľky s modrou
+hlavičkou), upraví kapitoly 1 – 3 podľa kap1_3_upravy.md a prečísluje popisky.
 
 Používa iba štandardnú knižnicu (docx = ZIP s XML).
 
-Formát report/kap6.md (zjednodušený markdown):
+Formát textov (zjednodušený markdown):
     # nadpis kapitoly, ## podkapitola, prázdny riadok oddeľuje odseky,
     - odrážka, 1. číslovaná položka, **tučné**, `kód`,
     Tab: popisok  (riadok pred tabuľkou | a | b |),
-    ![Obr: popisok](cesta k PNG relatívne k report/).
+    ![Obr: popisok](cesta k PNG relatívne k súboru).
 
 Spustenie (z koreňa repozitára):
-    python scripts/zloz_dokument.py            # nahradí kapitolu 6 v dokumente odovzdávky 3
-    python scripts/zloz_dokument.py --vstup povodny.docx   # iný vstupný dokument
-
-Dokument 2. odovzdávky (bez kapitoly 6) je v histórii gitu:
-    git show 6af7767:Zadanie2_Odovzdavka2_Analyza_a_baseline.docx > povodny.docx
+    python scripts/zloz_dokument.py
 
 PDF: dokument otvoriť vo Worde a uložiť ako PDF (Súbor → Uložiť ako → PDF).
 """
@@ -36,23 +28,11 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 KOREN = Path(__file__).resolve().parent.parent
-VYSTUP = KOREN / "Zadanie2_Odovzdavka3_Prve_vysledky.docx"
-KAPITOLA = KOREN / "report" / "kap6.md"
 
 SIRKA_TEXTU = 8787  # šírka textu v dokumente [twip] (A4, okraje 1701 / 1418)
 EMU_NA_TWIP = 635
 ID_OBRAZKA = 950    # wp:docPr id pre nové obrázky (v dokumente sú 901 – 904)
 NUM_ODRAZKY = 5     # numId odrážkového zoznamu v numbering.xml (ako v kap. 5.6)
-
-PRACA_3 = {
-    "A – ": "spoločné rozhranie metód a rozpočet, IV-R a jeho testy, zloženie kapitoly 6 "
-            "a dokumentu",
-    "B – ": "genetický algoritmus a jeho testy, skript experimentu, tabuľky a grafy, "
-            "kapitoly 6.2 – 6.5",
-    "C – ": "presná referencia RAPTOR a jej testy, zhodnotenie vhodnosti, problémy a plán "
-            "(6.6 – 6.8), README",
-}
-
 
 # ------------------------------------------------------------ text a runy
 def _run(text: str, b: bool = False, kod: bool = False, sz: int | None = None,
@@ -317,16 +297,6 @@ def _h1_pozicie(doc: str) -> list[tuple[int, int, str]]:
             if '<w:pStyle w:val="1Nadpis"/>' in m.group(0)]
 
 
-def vloz_kapitolu(doc: str, kap_xml: str, nadpis: str) -> str:
-    h1s = _h1_pozicie(doc)
-    nazvy = [t for _, _, t in h1s]
-    if "Rozdelenie práce" not in nazvy:
-        raise SystemExit("v dokumente chýba kapitola „Rozdelenie práce“")
-    koniec = h1s[nazvy.index("Rozdelenie práce")][0]
-    zaciatok = h1s[nazvy.index(nadpis)][0] if nadpis in nazvy else koniec
-    return doc[:zaciatok] + kap_xml + doc[koniec:]
-
-
 def precisluj(doc: str) -> str:
     """Nastaví zobrazené čísla polí SEQ Tab. / Obr. podľa poradia v dokumente."""
     pocitadla = {"Tab": 0, "Obr": 0}
@@ -341,35 +311,6 @@ def precisluj(doc: str) -> str:
     return vzor.sub(nahrad, doc)
 
 
-def uprav_titul(doc: str) -> str:
-    return doc.replace("Zadanie 2 – odovzdávka 2", "Zadanie 2 – odovzdávka 3", 1)
-
-
-def dopln_pracu(doc: str) -> str:
-    """Do tabuľky „Rozdelenie práce“ pridá ku každému členovi riadok „3. fáza: …“."""
-    for prefix, praca in PRACA_3.items():
-        i = doc.find(f"<w:t>{prefix}")
-        if i < 0:
-            i = doc.find(f'<w:t xml:space="preserve">{prefix}')
-        if i < 0:
-            raise SystemExit(f"v tabuľke rozdelenia práce chýba riadok „{prefix}…“")
-        tr_kon = doc.find("</w:tr>", i)
-        riadok = doc[doc.rfind("<w:tr ", 0, i):tr_kon]
-        if "3. fáza:" in _text(riadok):
-            continue
-        # druhá bunka: pred prvý text „2. fáza: “, za odsek nový odsek „3. fáza: …“
-        tc2 = doc.rfind("<w:tc>", 0, tr_kon)
-        p_zac = doc.find("<w:p ", tc2)
-        r_zac = doc.find("<w:r>", p_zac)
-        p_kon = doc.find("</w:p>", p_zac) + len("</w:p>")
-        novy_p = ('<w:p><w:pPr><w:spacing w:before="30" w:after="30" w:line="240" '
-                  'w:lineRule="auto"/></w:pPr>' + _run("3. fáza: ", b=True, sz=17)
-                  + _runy(praca, sz=17) + "</w:p>")
-        doc = (doc[:r_zac] + _run("2. fáza: ", b=True, sz=17) + doc[r_zac:p_kon]
-               + novy_p + doc[p_kon:])
-    return doc
-
-
 def pridaj_obrazky(subory: dict[str, bytes], obrazky) -> None:
     rels_cesta = "word/_rels/document.xml.rels"
     rels = subory[rels_cesta].decode("utf-8")
@@ -382,11 +323,11 @@ def pridaj_obrazky(subory: dict[str, bytes], obrazky) -> None:
     subory[rels_cesta] = rels.encode("utf-8")
 
 
-# ------------------------------------------------------------ finálna správa (4. fáza, osoba C)
-FINAL_VSTUP = KOREN / "Zadanie2_Odovzdavka3_Prve_vysledky.docx"
-FINAL_VYSTUP = KOREN / "Zadanie2_Finalna_odovzdavka.docx"
-FINAL_TEXTY = KOREN / "report" / "final"
-# (nadpis novej kapitoly alebo None = nadpis zo súboru, súbory v report/final/)
+# ------------------------------------------------------------ zloženie finálnej dokumentácie
+FINAL_VSTUP = KOREN / "dokumentacia" / "sablona_dokumentu.docx"
+FINAL_VYSTUP = KOREN / "dokumentacia" / "Zadanie2_Finalna_odovzdavka.docx"
+FINAL_TEXTY = KOREN / "dokumentacia" / "zdroje" / "kapitoly"
+# (nadpis novej kapitoly alebo None = nadpis zo súboru, súbory v dokumentacia/zdroje/kapitoly/)
 FINAL_KAPITOLY = [
     ("Vlastné prístupy: ILS a memetický GA", ["kap4_1_ils.md", "kap4_2_mga.md", "kap4_3_operatory.md"]),
     (None, ["kap5_experiment.md"]),
@@ -465,7 +406,7 @@ def zniz_na_h2(doc: str, nadpis: str) -> str:
 
 
 def _bloky_upravy_a(md: str) -> dict[str, str]:
-    """Sekcie report/final/kap1_3_upravy.md: {nadpis sekcie: text bez pokynov v kurzíve}."""
+    """Sekcie dokumentacia/zdroje/kapitoly/kap1_3_upravy.md: {nadpis sekcie: text bez pokynov v kurzíve}."""
     md = re.sub(r"<!--.*?-->", "", md, flags=re.S)
     bloky: dict[str, str] = {}
     for kus in re.split(r"^## ", md, flags=re.M)[1:]:
@@ -476,7 +417,7 @@ def _bloky_upravy_a(md: str) -> dict[str, str]:
 
 
 def uprav_kapitoly_1_3(doc: str) -> tuple[str, list]:
-    """Úpravy kap. 1 – 3 podľa report/final/kap1_3_upravy.md (osoba A)."""
+    """Úpravy kap. 1 – 3 podľa kap1_3_upravy.md (osoba A)."""
     bloky = _bloky_upravy_a((FINAL_TEXTY / "kap1_3_upravy.md").read_text(encoding="utf-8"))
     obrazky: list = []
 
@@ -509,7 +450,7 @@ def uprav_kapitoly_1_3(doc: str) -> tuple[str, list]:
 
 
 def zloz_final(vstup: Path, vystup: Path) -> None:
-    """Finálna správa: dokument odovzdávky 3 → štruktúra 1 – 10 + príloha (plán 4. fázy)."""
+    """Finálna dokumentácia: základný dokument → štruktúra 1 – 10 + príloha."""
     with zipfile.ZipFile(vstup) as z:
         poradie = z.namelist()
         subory = {n: z.read(n) for n in poradie}
@@ -580,46 +521,10 @@ def zloz_final(vstup: Path, vystup: Path) -> None:
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--vstup", default=None, help="pôvodný dokument (.docx)")
-    ap.add_argument("--vystup", default=None)
-    ap.add_argument("--kapitola", default=str(KAPITOLA))
-    ap.add_argument("--final", action="store_true",
-                    help="zloží finálnu správu 4. fázy z dokumentu odovzdávky 3 a report/final/*.md")
+    ap.add_argument("--vstup", default=str(FINAL_VSTUP), help="základný dokument (.docx)")
+    ap.add_argument("--vystup", default=str(FINAL_VYSTUP))
     a = ap.parse_args()
-    if a.final:
-        zloz_final(Path(a.vstup or FINAL_VSTUP), Path(a.vystup or FINAL_VYSTUP))
-        return
-    a.vstup = a.vstup or str(VYSTUP)
-    a.vystup = a.vystup or str(VYSTUP)
-
-    kap = Path(a.kapitola)
-    md = kap.read_text(encoding="utf-8")
-    nadpis = next(r[2:].strip() for r in md.splitlines() if r.startswith("# "))
-    kap_xml, obrazky = kapitola_xml(md, kap.parent)
-
-    with zipfile.ZipFile(a.vstup) as z:
-        poradie = z.namelist()
-        subory = {n: z.read(n) for n in poradie}
-    # staré obrázky kapitoly 6 (pri opakovanom spustení) zahodiť
-    for n in [n for n in subory if re.fullmatch(r"word/media/kap6_obr\d+\.png", n)]:
-        del subory[n]
-        poradie.remove(n)
-
-    doc = subory["word/document.xml"].decode("utf-8")
-    doc = vloz_kapitolu(doc, kap_xml, nadpis)
-    doc = dopln_pracu(uprav_titul(doc))
-    doc = precisluj(doc)
-    subory["word/document.xml"] = doc.encode("utf-8")
-    pridaj_obrazky(subory, obrazky)
-
-    docasny = Path(a.vystup).with_suffix(".tmp.docx")
-    with zipfile.ZipFile(docasny, "w", zipfile.ZIP_DEFLATED) as z:
-        for n in poradie + [n for n in subory if n not in poradie]:
-            z.writestr(n, subory[n])
-    docasny.replace(a.vystup)
-    tab = len(re.findall(r"SEQ Tab\.", doc))
-    obr = len(re.findall(r"SEQ Obr\.", doc))
-    print(f"Uložené: {a.vystup} (kapitola „{nadpis}“, tabuliek {tab}, obrázkov {obr})")
+    zloz_final(Path(a.vstup), Path(a.vystup))
 
 
 if __name__ == "__main__":

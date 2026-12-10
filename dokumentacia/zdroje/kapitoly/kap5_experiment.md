@@ -1,7 +1,7 @@
 # 5 Návrh experimentu a pravidlá férového porovnania
 
 <!-- Píše B. Pravidlá platia pre finálny experiment (C, kap. 6); čísla z ladenia sú
-v results/ladenie_ils.md a results/ladenie_mga.md (scripts/ladenie.py). -->
+v results/final/ladenie/ladenie_ils.md a results/final/ladenie/ladenie_mga.md (scripts/ladenie.py). -->
 
 Experiment má odpovedať na otázku, či sú dva vlastné prístupy (ILS a memetický GA)
 na stredných a dlhých trasách lepšie ako greedy a náhodné hľadanie. Aby bolo
