@@ -45,8 +45,10 @@ v pláne, pretože v prvej skúške bol ILS slabší ako náhodné hľadanie. Pr
 menšiu vzorku a kratšiu stagnáciu. Ukázalo sa, že rozhoduje hlavne krátka stagnácia
 (10 vyhodnotení), teda časté perturbácie:
 
-- najlepšie kombinácie majú priemer mediánov Δ 2,5 – 3,9 %,
-- najhoršia (stagnácia 50) má 8,5 %,
+- najlepšie kombinácie majú priemer mediánov Δ 2,5 – 3,9 %, najhoršia podľa poradia
+  (stagnácia 50) má 8,5 %,
+- priemer cez kombinácie je pri stagnácii 10 4,1 %, pri stagnácii 50 5,6 %. Pri
+  vzorke 5 – 25 je to 4,4 – 4,8 % a pri sile 2 – 4 je to 4,4 – 4,9 %,
 - všetkých 96 kombinácií nájde prípustné riešenie vo všetkých behoch na D.
 
 **Rozhodnutie ILS vs. žíhanie.** Plán určil pravidlo vopred: ak ILS s prijatím `lepsi`
