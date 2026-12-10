@@ -19,12 +19,17 @@ a operátory v2 aj nový generátor tvoria iba dekódovateľné trasy (pozri
 
 ## Prehľad pre hodnotenie (odovzdávky 2 – 4)
 
-**Dokumentácia je jedna:** `Zadanie2_Finalna_odovzdavka.pdf` (23 strán). Zhŕňa všetko, čo
-sme robili vo 4. fáze, aj s dodatočným vylepšením (generátor v3, kap. 4.3 a 6.6) a s
-vysvetlením pojmov v prílohe. Obsahuje kapitoly 1 – 10 a prílohu s návodom na
-spustenie. Zdroj je `Zadanie2_Finalna_odovzdavka.docx`; vytvorí ho
-`python scripts/zloz_dokument.py --final` z textov v `report/final/*.md` (PDF sa uloží
-z Wordu). Všetky čísla v kapitolách 6 a 7 sú z `results/final/`.
+**Správa (na odovzdanie):** `Zadanie2_Finalny_report.pdf` – 2 strany: iba zmeny od odovzdávky 3
+(ako sme opravili tri poznámky cvičiaceho) a celkové výsledky, obmedzenia, spätná väzba
+a rozdelenie práce. Zdroj `report/report4.md`, vytvorí ju `python scripts/zloz_report.py --final`
+(PDF sa uloží z Wordu).
+
+**Úplná dokumentácia (príloha v zipe):** `Zadanie2_Finalna_odovzdavka.pdf` (23 strán). Rozpisuje
+všetky časti riešenia: analýzu a formuláciu, model, baseline, oba vlastné prístupy,
+experimenty, ablácie, obmedzenia, spätnú väzbu, návod na spustenie a slovníček pojmov.
+Zdroj je `Zadanie2_Finalna_odovzdavka.docx`; vytvorí ho
+`python scripts/zloz_dokument.py --final` z textov v `report/final/*.md`. Všetky čísla
+v oboch dokumentoch sú z `results/final/`.
 
 Staršie dokumenty (`Zadanie2_Odovzdavka3_Prve_vysledky.*`, `Zadanie2_Odovzdavka3_Report.*`)
 sú v repozitári len ako vstup pre skript a história. Do odovzdávacieho zipu sa
